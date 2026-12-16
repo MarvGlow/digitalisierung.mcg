@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streuungslabor – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zu Mittelwert, empirischer Varianz und Standardabweichung. Datenpunkte im Punktdiagramm verschieben und sehen, wie sich Mittelwert und Standardabweichung ändern; Datensätze vergleichen (Dart, Brötchen, Mehl, Klausurnoten); Rechentabelle mit Abweichungsquadraten. Übungsmodus mit zehn Aufgaben. Mathematik Oberstufe.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .schalter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .schalter button { min-height: 46px; border: 2px solid var(--linie); border-radius: 10px; background: #fff; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; }
+  .schalter button i { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--grau); flex: none; }
+  .schalter button[aria-pressed="true"] { border-color: var(--petrol); }
+  .schalter button[aria-pressed="true"] i { background: var(--petrol); border-color: var(--petrol); box-shadow: inset 0 0 0 3px #fff; }
+
+  svg.punkte { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .punkte .achse { stroke: var(--tinte); stroke-width: 1.5; }
+  .punkte .strich { stroke: var(--tinte); stroke-width: 1.2; }
+  .punkte text { font-size: 14px; fill: var(--grau); }
+  .punkte .reihe-name { font-size: 16px; font-weight: 700; }
+  .punkte .band { fill: var(--tuerkis); fill-opacity: .18; }
+  .punkte .bandrand { stroke: var(--tuerkis); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .punkte .mittel { stroke: var(--koralle); stroke-width: 3; }
+  .punkte .mittel-text { fill: var(--koralle-dk); font-weight: 700; font-size: 14px; }
+  .punkte .abw { stroke: var(--koralle); stroke-width: 2; opacity: .75; }
+  .punkte .punkt { stroke: #fff; stroke-width: 1.5; }
+  .punkte.ziehbar .punkt { cursor: grab; }
+  .punkte .punkt.aktiv { stroke: var(--gelb); stroke-width: 3; }
+
+  .kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kennzahlen .kachel { padding: 10px 14px; }
+  .kennzahlen .kachel .gross { font-size: 19px; }
+  .kenn-reihe { display: flex; flex-direction: column; gap: 6px; }
+  .kenn-reihe .name { font-size: 15px; font-weight: 700; }
+  .band-satz { margin: 0; font-size: 16px; }
+  table.rechen { border-collapse: collapse; width: 100%; font-size: 16px; }
+  .rechen th, .rechen td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--linie); }
+  .rechen th { color: var(--grau); font-weight: 600; }
+  .rechen tfoot td { font-weight: 700; border-bottom: 0; }
+  .formel { font-size: 17px; line-height: 1.9; margin: 8px 0 0; }
+
+  .urliste { display: flex; flex-wrap: wrap; gap: 6px; }
+  .urliste span { min-width: 52px; padding: 8px 10px; background: #fff; border: 2px solid var(--linie); border-radius: 8px; text-align: center; font-weight: 700; font-size: 18px; }
+  table.haeuf { border-collapse: separate; border-spacing: 4px; font-size: 17px; }
+  .haeuf th { background: var(--linie); border-radius: 8px; padding: 8px 12px; text-align: left; }
+  .haeuf td { background: #fff; border-radius: 8px; padding: 8px 14px; text-align: center; font-weight: 600; min-width: 44px; }
+  .aufgabe-text { margin: 0; font-size: 17px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wahl.kurz { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wahl button { min-height: 52px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 600; font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left; line-height: 1.4; }
+  .wahl.kurz button { text-align: center; font-size: 18px; font-weight: 700; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .zitat { font-size: 21px; font-weight: 700; line-height: 1.45; margin: 0; padding: 18px 20px; background: var(--flaeche); border-radius: var(--radius); }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+  @media (max-width: 600px) { .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 19h18"/><circle cx="7" cy="15" r="1.8" fill="#1B5E7A"/><circle cx="11" cy="15" r="1.8" fill="#1B5E7A"/><circle cx="11" cy="10.5" r="1.8" fill="#1B5E7A"/><circle cx="16" cy="15" r="1.8" fill="#1B5E7A"/><path d="M12 3v4" stroke="#E76F51"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VII.5</span><h1>Streuungslabor</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <label for="datensatz">Datensatz</label>
+        <select id="datensatz" class="auswahl"></select>
+        <p class="bedeutung" id="bedeutung"></p>
+      </div>
+      <div class="feld" id="vergleich-feld" hidden>
+        <span style="font-size:16px;font-weight:600">Vergleich</span>
+        <div class="umschalter" role="group" aria-label="Vergleich" id="vergleich">
+          <button data-wert="aus" aria-pressed="true">aus</button>
+          <button data-wert="an" aria-pressed="false" id="vergleich-an">mit B</button>
+        </div>
+      </div>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Anzeigen</span>
+        <div class="schalter" id="anzeige">
+          <button data-wert="mittel" aria-pressed="true"><i></i>Mittelwert x̄</button>
+          <button data-wert="band" aria-pressed="false"><i></i>Streifen von x̄ − s bis x̄ + s</button>
+          <button data-wert="abw" aria-pressed="false"><i></i>Abweichungen xᵢ − x̄</button>
+        </div>
+      </div>
+      <div class="knopf-reihe">
+        <button class="knopf neben" id="hinzu">Wert hinzufügen</button>
+        <button class="knopf neben" id="zuruecksetzen">Zurücksetzen</button>
+      </div>
+    </aside>
+
+    <section class="karte buehne" aria-label="Punktdiagramm">
+      <div class="zeile"><h2 id="e-titel"></h2><div class="platz"></div><span class="bedeutung">Punkte lassen sich verschieben.</span></div>
+      <svg class="punkte ziehbar" id="plot" viewBox="0 0 640 160" role="group" aria-label="Punktdiagramm"></svg>
+      <div id="kennzahlen" aria-live="polite"></div>
+      <details class="klapp" id="rechen-klapp">
+        <summary>Rechentabelle</summary>
+        <div class="klapp-inhalt" id="rechentabelle"></div>
+      </details>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Kenngrößen von Daten</summary>
+        <div class="klapp-inhalt">
+          <p style="margin:0 0 8px">Die erhobenen Werte x₁, …, xₙ bilden die <span class="begriff">Urliste</span>.</p>
+          <p style="margin:0 0 8px"><span class="begriff">Mittelwert</span>: x̄ = <sup>1</sup>⁄<sub>n</sub> · ∑ xᵢ &nbsp;·&nbsp; aus einer Häufigkeitstabelle: x̄ = ∑ hᵢ · xᵢ</p>
+          <p style="margin:0 0 8px"><span class="begriff">empirische Varianz</span>: s² = <sup>1</sup>⁄<sub>n</sub> · ∑ (xᵢ − x̄)² &nbsp;·&nbsp; <span class="begriff">empirische Standardabweichung</span>: s = √s²</p>
+          <p style="margin:0 0 8px">Das <span class="begriff">Summenzeichen</span> ∑ steht für „addiere alle Summanden für i = 1 bis n“.</p>
+          <p style="margin:0">Der Mittelwert beschreibt die Lage, die Standardabweichung die Streuung um den Mittelwert. Am WTR entspricht s dem Wert σx.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="aufgabe-text" id="u-text"></p>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld" hidden>
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off" placeholder="z. B. 14,83">
+        </div>
+        <div class="wahl" id="u-wahl" role="group" aria-label="Antwortmöglichkeiten" hidden></div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Darstellung zur Aufgabe">
+      <h2 id="u-titel"></h2>
+      <div id="u-daten"></div>
+      <svg class="punkte" id="u-plot" viewBox="0 0 640 160" role="img"></svg>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Wähle einen Datensatz. Jeder Punkt ist ein Wert. Ziehe Punkte nach links oder rechts und beobachte, wie sich Mittelwert und Standardabweichung ändern. „Wert hinzufügen“ setzt einen neuen Punkt auf den Mittelwert, den du dann verschieben kannst.</p>
+        <p style="margin:0 0 8px">Bei Dart und Brötchen lassen sich zwei Datensätze untereinander vergleichen. Die Rechentabelle zeigt alle Abweichungen und ihre Quadrate.</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung. Gerundete Ergebnisse (zwei Nachkommastellen) zählen als richtig. Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="streuungslabor.logik.js"></script>
+<script src="streuungslabor.js"></script>
+</body>
+</html>

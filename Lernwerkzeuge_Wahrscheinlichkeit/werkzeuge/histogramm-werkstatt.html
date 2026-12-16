@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histogramm-Werkstatt – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zu Histogrammen der Binomialverteilung: n und p verändern, Erwartungswert μ = n·p und Standardabweichung σ sehen, kumulierte Wahrscheinlichkeiten F(k), Formulierungen wie höchstens, mindestens, mehr als, zwischen in F-Ausdrücke übersetzen, Verteilungen vergleichen. Übungsmodus mit zehn Aufgaben. Mathematik Oberstufe.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .schalter { display: grid; gap: 8px; }
+  .schalter button { min-height: 46px; border: 2px solid var(--linie); border-radius: 10px; background: #fff; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; }
+  .schalter button i { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--grau); flex: none; }
+  .schalter button[aria-pressed="true"] { border-color: var(--petrol); }
+  .schalter button[aria-pressed="true"] i { background: var(--petrol); border-color: var(--petrol); box-shadow: inset 0 0 0 3px #fff; }
+  .grenzen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+
+  svg.diagramm { width: 100%; height: auto; display: block; }
+  .diagramm .achse { stroke: var(--tinte); stroke-width: 1.5; }
+  .diagramm .gitter { stroke: var(--linie); stroke-width: 1; }
+  .diagramm text { font-size: 15px; fill: var(--grau); }
+  .diagramm .titel { font-size: 15px; fill: var(--tinte); font-weight: 600; }
+  .diagramm .saeule { fill: var(--tuerkis); }
+  .diagramm .saeule.an { fill: var(--koralle); }
+  .diagramm .saeule.blass { fill: var(--tuerkis); fill-opacity: .35; }
+  .diagramm .geist { fill: none; stroke: var(--tinte); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .diagramm .mu { stroke: var(--petrol); stroke-width: 3; }
+  .diagramm .mu-text { fill: var(--petrol); font-weight: 700; }
+  .diagramm .band { fill: var(--gelb); fill-opacity: .28; }
+  .diagramm .bandrand { stroke: var(--gelb-dk); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .diagramm .treffer { fill: transparent; cursor: pointer; }
+
+  .kenn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .kenn .kachel .gross { font-size: 20px; }
+  .kenn .kachel.ereignis { background: var(--koralle-hell); }
+  .uebersetzung { background: var(--flaeche); border-radius: var(--radius); padding: 14px 16px; font-size: 18px; line-height: 1.8; }
+  .uebersetzung .pfeil { color: var(--grau); margin: 0 6px; }
+  .uebersetzung b { color: var(--koralle-dk); }
+  table.merke-tab { border-collapse: collapse; width: 100%; font-size: 16px; margin-top: 8px; }
+  .merke-tab th, .merke-tab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linie); }
+  .merke-tab th { color: var(--grau); font-weight: 600; }
+
+  .aufgabe-text { margin: 0; font-size: 17px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wahl.kurz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wahl button { min-height: 52px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 600; font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left; line-height: 1.4; }
+  .wahl.kurz button { text-align: center; font-size: 18px; font-weight: 700; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .zitat { font-size: 21px; font-weight: 700; line-height: 1.5; margin: 0; padding: 18px 20px; background: var(--flaeche); border-radius: var(--radius); }
+  .vier { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .vier figure { margin: 0; background: #fff; border: 2px solid var(--linie); border-radius: var(--radius); padding: 8px; }
+  .vier figure.richtig { border-color: var(--tuerkis); background: var(--tuerkis-hell); }
+  .vier figcaption { font-weight: 700; font-size: 17px; }
+  .kacheln-reihe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; overflow-wrap: anywhere; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+  @media (max-width: 600px) { .kenn { grid-template-columns: minmax(0, 1fr); } .vier { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="15" width="3" height="5" fill="#2A9D8F"/><rect x="7" y="9" width="3" height="11" fill="#2A9D8F"/><rect x="11" y="5" width="3" height="15" fill="#E76F51"/><rect x="15" y="8" width="3" height="12" fill="#E76F51"/><rect x="19" y="14" width="3" height="6" fill="#2A9D8F"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VIII.2 bis VIII.4</span><h1>Histogramm-Werkstatt</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <div class="feld-kopf"><label for="r-n" id="l-n">Länge n</label><input class="wert" id="w-n" inputmode="numeric" aria-labelledby="l-n"></div>
+        <input type="range" id="r-n" min="1" max="100" step="1">
+      </div>
+      <div class="feld">
+        <div class="feld-kopf"><label for="r-p" id="l-p">Trefferwahrscheinlichkeit p</label><input class="wert" id="w-p" inputmode="decimal" aria-labelledby="l-p"></div>
+        <input type="range" id="r-p" min="1" max="99" step="1">
+      </div>
+      <div class="feld">
+        <label for="art">Ereignis</label>
+        <select id="art" class="auswahl"></select>
+        <div class="feld" id="feld-k">
+          <div class="feld-kopf"><label for="r-k" id="l-k">k</label><input class="wert" id="w-k" inputmode="numeric" aria-labelledby="l-k"></div>
+          <input type="range" id="r-k" min="0" max="20" step="1">
+        </div>
+        <div class="grenzen" id="feld-ab" hidden>
+          <div class="feld"><label for="w-a">a</label><input class="wert" id="w-a" inputmode="numeric" style="width:100%"></div>
+          <div class="feld"><label for="w-b">b</label><input class="wert" id="w-b" inputmode="numeric" style="width:100%"></div>
+        </div>
+      </div>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Darstellung</span>
+        <div class="umschalter" role="group" aria-label="Darstellung" id="ansicht">
+          <button data-wert="B" aria-pressed="true">Histogramm</button>
+          <button data-wert="F" aria-pressed="false">kumuliert F(k)</button>
+        </div>
+      </div>
+      <div class="schalter" id="anzeige">
+        <button data-wert="mu" aria-pressed="true"><i></i>Erwartungswert μ</button>
+        <button data-wert="band" aria-pressed="false"><i></i>Bereich von μ − σ bis μ + σ</button>
+      </div>
+      <button class="knopf neben" id="festhalten">Zum Vergleich festhalten</button>
+    </aside>
+
+    <section class="karte buehne" aria-label="Histogramm">
+      <div class="zeile"><h2 id="e-titel"></h2></div>
+      <svg class="diagramm" id="diagramm" viewBox="0 0 640 320" role="img"></svg>
+      <div class="kenn" id="kenn" aria-live="polite"></div>
+      <div class="uebersetzung" id="uebersetzung"></div>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Binomialverteilung: μ, σ und F</summary>
+        <div class="klapp-inhalt">
+          <p style="margin:0 0 8px"><span class="begriff">Histogramm</span>: Über jedem k steht eine Säule der Breite 1. Ihre <span class="begriff">Säulenhöhe</span> und ihre <span class="begriff">Säulenfläche</span> geben P(X = k) an; alle Flächen ergeben zusammen 1.</p>
+          <p style="margin:0 0 8px">Erwartungswert μ = n · p &nbsp;·&nbsp; <span class="begriff">Varianz</span> V(X) = n · p · (1 − p) &nbsp;·&nbsp; <span class="begriff">Standardabweichung</span> σ = √(n · p · (1 − p))</p>
+          <p style="margin:0 0 4px"><span class="begriff">kumulierte Wahrscheinlichkeit</span>: F(k) = P(X ≤ k) (am WTR: Binomial-CD)</p>
+          <table class="merke-tab">
+            <tr><th>Formulierung</th><th>Bedeutung</th><th>mit F</th></tr>
+            <tr><td>höchstens k</td><td>X ≤ k</td><td>F(k)</td></tr>
+            <tr><td>weniger als k</td><td>X ≤ k − 1</td><td>F(k − 1)</td></tr>
+            <tr><td>mindestens k</td><td>X ≥ k</td><td>1 − F(k − 1)</td></tr>
+            <tr><td>mehr als k</td><td>X ≥ k + 1</td><td>1 − F(k)</td></tr>
+            <tr><td>zwischen a und b (einschließlich)</td><td>a ≤ X ≤ b</td><td>F(b) − F(a − 1)</td></tr>
+          </table>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="aufgabe-text" id="u-text"></p>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld" hidden>
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off" placeholder="z. B. 0,185">
+        </div>
+        <div class="wahl" id="u-wahl" role="group" aria-label="Antwortmöglichkeiten" hidden></div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Darstellung zur Aufgabe">
+      <h2 id="u-titel"></h2>
+      <div id="u-buehne"></div>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Stelle n und p ein und beobachte, wie sich das Histogramm, μ und σ verändern. „Zum Vergleich festhalten“ lässt die aktuelle Verteilung gestrichelt stehen, während du n oder p änderst.</p>
+        <p style="margin:0 0 8px">Wähle ein Ereignis wie „mindestens k“: Die zugehörigen Säulen werden rot, darunter steht die Übersetzung in eine Rechnung mit F. Ein Tipp auf eine Säule setzt k. In der Darstellung „kumuliert F(k)“ werden die benutzten Werte von F markiert.</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung. Wahrscheinlichkeiten auf drei gültige Stellen gerundet zählen als richtig. Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="histogramm-werkstatt.logik.js"></script>
+<script src="histogramm-werkstatt.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klausurtrainer – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Klausurtrainer Stochastik im Format der NRW-Abiturprüfung (Grundkurs): Prüfungsteil A ohne Hilfsmittel und Prüfungsteil B mit einfachem WTR. Immer neue Aufgaben mit Teilaufgaben, Operatoren, Punkten und Erwartungshorizont zu bedingter Wahrscheinlichkeit, Vierfeldertafel, Zufallsgrößen, Erwartungswert, Binomialverteilung und Problemlösen.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .liste { display: flex; flex-direction: column; gap: 6px; }
+  .liste a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: 10px; background: var(--flaeche); color: var(--tinte); text-decoration: none; font-weight: 600; font-size: 15px; }
+  .liste a i { width: 12px; height: 12px; border-radius: 50%; background: var(--linie); flex: none; }
+  .liste a i.ok { background: var(--tuerkis); } .liste a i.teil { background: var(--gelb); } .liste a i.falsch { background: var(--koralle); }
+  .liste a span.p { margin-left: auto; color: var(--grau); font-weight: 600; }
+  .punkte-gross { font-size: 30px; font-weight: 700; }
+  .ergebnis-karte { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 14px 16px; }
+
+  .blatt { display: flex; flex-direction: column; gap: 18px; }
+  .kontext { font-size: 18px; line-height: 1.6; margin: 0; }
+  .teil { border-top: 2px solid var(--linie); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .teil-kopf { display: flex; gap: 10px; align-items: baseline; }
+  .teil-kopf .bu { font-weight: 700; font-size: 19px; color: var(--petrol); }
+  .teil-kopf .tx { font-size: 18px; line-height: 1.6; flex: 1; }
+  .teil-kopf .pk { font-size: 14px; color: var(--grau); white-space: nowrap; }
+  .op { font-weight: 700; }
+  .antwort-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; max-width: 520px; }
+  .antwort-zeile .antwort { min-height: 52px; font-size: 20px; }
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .wahl.kurz { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wahl button { min-height: 48px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 600; font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left; line-height: 1.4; }
+  .wahl.kurz button { text-align: center; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .wahl button.daneben { border-color: var(--koralle); }
+  .abgeben { justify-self: start; min-width: 140px; }
+  .erwartung { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; }
+  .erwartung b { color: var(--tuerkis-dk); }
+  .kriterien { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .kriterien button { min-height: 44px; border: 2px solid var(--linie); border-radius: 10px; background: #fff; font-size: 16px; font-weight: 600; text-align: left; padding: 6px 12px; cursor: pointer; display: flex; gap: 10px; align-items: center; }
+  .kriterien button i { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--grau); flex: none; }
+  .kriterien button[aria-pressed="true"] { border-color: var(--tuerkis); } .kriterien button[aria-pressed="true"] i { background: var(--tuerkis); border-color: var(--tuerkis); }
+  .abbildungen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .abbildungen figure { margin: 0; background: #fff; border: 2px solid var(--linie); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .abbildungen figcaption { font-weight: 700; }
+  .abbildungen select { min-height: 44px; border: 2px solid var(--linie); border-radius: 10px; font-size: 14px; padding: 0 6px; width: 100%; background: #fff; }
+  @media (max-width: 1100px) { .abbildungen { grid-template-columns: minmax(0, 1fr); } }
+  svg.histo { width: 100%; height: auto; display: block; }
+  .histo rect { fill: var(--tuerkis); } .histo .achse { stroke: var(--tinte); stroke-width: 1.5; } .histo text { font-size: 13px; fill: var(--grau); }
+  table.mat { border-collapse: separate; border-spacing: 4px; font-size: 17px; }
+  .mat th { background: var(--linie); border-radius: 8px; padding: 8px 12px; font-weight: 600; text-align: center; }
+  .mat td { background: #fff; border-radius: 8px; padding: 8px 14px; text-align: center; font-weight: 600; min-width: 48px; }
+  .mat td.leer { background: var(--flaeche); color: var(--grau); }
+  .summe { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .summe .sg { display: inline-flex; flex-direction: column; align-items: center; font-size: 26px; line-height: .9; }
+  .summe .sg small { font-size: 12px; line-height: 1.2; }
+  sup { font-size: .7em; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M14 17l1.5 1.5L19 15" stroke="#E76F51"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Wiederholung VII und VIII</span><h1>Klausurtrainer</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Prüfungsteil" id="modus">
+      <button data-wert="A" aria-pressed="false">Teil A · ohne Hilfsmittel</button>
+      <button data-wert="B" aria-pressed="true">Teil B · mit WTR</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <div class="inhalt">
+    <aside class="karte seite" aria-label="Übersicht">
+      <div class="zeile"><span class="pille uebung" id="teil-pille"></span></div>
+      <h2 id="a-titel"></h2>
+      <p class="bedeutung" id="hilfsmittel"></p>
+      <div data-ohne-bruch><span class="punkte-gross" id="punkte"></span></div>
+      <nav class="liste" id="liste" aria-label="Teilaufgaben" data-ohne-bruch></nav>
+      <div class="ergebnis-karte" id="ergebnis" hidden></div>
+      <button class="knopf" id="neu">Neue Aufgabe</button>
+    </aside>
+    <section class="karte buehne" aria-label="Aufgabe">
+      <div class="blatt" id="blatt"></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert der Klausurtrainer</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px">Die Aufgaben sind wie die Stochastik-Aufgaben der Abiturprüfung im Grundkurs aufgebaut: <b>Teil A</b> ohne Hilfsmittel (5 Punkte), <b>Teil B</b> mit einfachem wissenschaftlichem Taschenrechner und Formelsammlung (15 Punkte). „Neue Aufgabe“ erzeugt eine neue Aufgabe mit anderen Zahlen.</p>
+        <p style="margin:0 0 8px">Bearbeite die Teilaufgaben zuerst auf Papier. Gib dann das Ergebnis ein oder wähle die passende Antwort und tippe auf „Abgeben“. Jede Teilaufgabe kann nur einmal abgegeben werden; danach erscheint der Erwartungshorizont.</p>
+        <p style="margin:0">Bei Begründungen ohne Eingabefeld vergleichst du deine Lösung selbst mit dem Erwartungshorizont und hakst die erfüllten Punkte ab.</p>
+      </div>
+    </details>
+    <details class="klapp">
+      <summary>Operatoren</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 6px"><b>Angeben</b>: ohne Begründung nennen. <b>Berechnen</b>: Ergebnis mit Rechenweg. <b>Bestimmen, Ermitteln</b>: Lösungsweg darstellen, Hilfsmittel nach Wahl.</p>
+        <p style="margin:0 0 6px"><b>Begründen</b>: Aussage durch Argumente stützen. <b>Untersuchen</b>: Eigenschaft prüfen und Ergebnis angeben.</p>
+        <p style="margin:0"><b>Beurteilen, Stellung nehmen</b>: Sachverhalt mit Fachwissen prüfen und ein begründetes Urteil formulieren. <b>Interpretieren</b>: Ergebnis im Sachzusammenhang deuten.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="klausurtrainer.logik.js"></script>
+<script src="klausurtrainer.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mengendiagramme – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zum Verknüpfen von Ereignissen mit Mengendiagrammen: Gegenereignis, Schnittmenge, Vereinigungsmenge, Komplementmenge. Ereignisse beim Würfeln oder am Glücksrad wählen, Verknüpfung antippen, Fläche und Ergebnisse sehen, Laplace-Wahrscheinlichkeit und Additionssatz. Übungsmodus mit zehn Aufgaben. Mathematik Oberstufe.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  svg.venn { width: 100%; height: auto; display: block; touch-action: manipulation; max-width: 720px; margin: 0 auto; }
+  .venn .rahmen { fill: #fff; stroke: var(--tinte); stroke-width: 2; }
+  .venn .flaeche { fill: transparent; }
+  .venn .flaeche.an { fill: var(--gelb); fill-opacity: .6; }
+  .venn .kreis { fill: none; stroke-width: 3; pointer-events: none; }
+  .venn .kreis.a { stroke: var(--petrol); }
+  .venn .kreis.b { stroke: var(--koralle); }
+  .venn .name { font-size: 26px; font-weight: 700; pointer-events: none; }
+  .venn .name.a { fill: var(--petrol); }
+  .venn .name.b { fill: var(--koralle-dk); }
+  .venn .name.s { fill: var(--tinte); font-size: 22px; }
+  .venn .chip circle { fill: #fff; stroke: #9AAAB4; stroke-width: 1.5; }
+  .venn .chip.an circle { stroke: var(--tinte); stroke-width: 2; }
+  .venn .chip text { font-size: 18px; font-weight: 600; fill: var(--tinte); }
+  .venn .chip.an text { font-weight: 700; }
+  .venn .chip { pointer-events: none; }
+  .venn.tippbar .flaeche { cursor: pointer; outline: none; }
+  .venn.tippbar .flaeche:hover { fill: var(--gelb); fill-opacity: .25; }
+  .venn.tippbar .flaeche.an, .venn.tippbar .flaeche.an:hover { fill: var(--gelb); fill-opacity: .6; }
+  .venn.tippbar .flaeche:focus-visible { stroke: var(--gelb-dk); stroke-width: 3; }
+  .venn .flaeche.fehlt { fill: var(--koralle); fill-opacity: .25; }
+
+  .ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ops button { min-height: 48px; border: 2px solid var(--linie); border-radius: 10px; background: #fff; font-weight: 700; font-size: 18px; cursor: pointer; white-space: nowrap; }
+  .ops button[aria-pressed="true"] { background: var(--petrol); border-color: var(--petrol); color: #fff; }
+  .ergebnis-box { background: var(--flaeche); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 1.7; }
+  .ergebnis-box .kopfzeile { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ergebnis-box .sym { font-size: 26px; font-weight: 700; color: var(--petrol); }
+  .ergebnis-box .wort { font-size: 17px; color: var(--grau); }
+  .ergebnis-box .zusatz { color: var(--tinte); }
+  .ereignisse { font-size: 17px; line-height: 1.6; margin: 0; }
+  .ereignisse b.a { color: var(--petrol); }
+  .ereignisse b.b { color: var(--koralle-dk); }
+  .merke-tabelle { border-collapse: collapse; width: 100%; font-size: 16px; margin-bottom: 10px; }
+  .merke-tabelle th, .merke-tabelle td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linie); }
+  .merke-tabelle td:first-child { font-weight: 700; white-space: nowrap; }
+
+  .aufgabe-text { margin: 0; font-size: 18px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .wahl.lang { grid-template-columns: minmax(0, 1fr); }
+  .wahl button { min-height: 52px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 700; font-size: 20px; cursor: pointer; padding: 6px 12px; }
+  .wahl.lang button { font-size: 16px; font-weight: 600; text-align: left; line-height: 1.4; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
+  .chips button { min-height: 56px; border: 2px solid #B9CBD5; border-radius: 999px; background: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--gelb); border-color: var(--gelb-dk); }
+  .chips button.fehlt { border-color: var(--koralle); border-style: dashed; }
+  .chips button.zuviel { border-color: var(--koralle); background: var(--koralle-hell); }
+  .zitat { font-size: 24px; font-weight: 700; line-height: 1.4; margin: 0; padding: 18px 20px; background: var(--flaeche); border-radius: var(--radius); }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VII.2</span><h1>Mengendiagramme</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Zufallsexperiment</span>
+        <div class="umschalter" role="group" aria-label="Zufallsexperiment" id="raum">
+          <button data-wert="wuerfel" aria-pressed="true">Würfel</button>
+          <button data-wert="rad" aria-pressed="false">Glücksrad 1–20</button>
+        </div>
+      </div>
+      <div class="feld">
+        <label for="ereignis-a">Ereignis A</label>
+        <select id="ereignis-a" class="auswahl"></select>
+      </div>
+      <div class="feld">
+        <label for="ereignis-b">Ereignis B</label>
+        <select id="ereignis-b" class="auswahl"></select>
+      </div>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Verknüpfung</span>
+        <div class="ops" role="group" aria-label="Verknüpfung" id="ops"></div>
+      </div>
+    </aside>
+
+    <section class="karte buehne" aria-label="Mengendiagramm">
+      <p class="ereignisse" id="e-ereignisse"></p>
+      <svg class="venn" id="venn" viewBox="0 0 560 380" role="img" aria-label="Mengendiagramm"></svg>
+      <div class="ergebnis-box" id="e-ergebnis" aria-live="polite"></div>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Verknüpfte Ereignisse</summary>
+        <div class="klapp-inhalt">
+          <table class="merke-tabelle">
+            <tr><th>Schreibweise</th><th>Sprechweise</th><th>Bedeutung</th></tr>
+            <tr><td>Ā</td><td><span class="begriff">Gegenereignis</span> von A</td><td>A tritt nicht ein</td></tr>
+            <tr><td>A ∩ B</td><td>A geschnitten B (<span class="begriff">Schnittmenge</span>)</td><td>A und B treten ein</td></tr>
+            <tr><td>A ∪ B</td><td>A vereinigt B (<span class="begriff">Vereinigungsmenge</span>)</td><td>A oder B (oder beide)</td></tr>
+            <tr><td>A \ B</td><td>A ohne B (<span class="begriff">Komplementmenge</span>)</td><td>A, aber nicht B</td></tr>
+          </table>
+          <p style="margin:0">P(Ā) = 1 − P(A) &nbsp;und&nbsp; P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="bedeutung" id="u-legende"></p>
+        <p class="aufgabe-text" id="u-text"></p>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld" hidden>
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off" placeholder="z. B. 2/3 oder 0,667">
+        </div>
+        <div class="wahl" id="u-wahl" role="group" aria-label="Antwortmöglichkeiten" hidden></div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Darstellung zur Aufgabe">
+      <h2 id="u-titel">Mengendiagramm</h2>
+      <svg class="venn" id="u-venn" viewBox="0 0 560 380" role="group" aria-label="Mengendiagramm zur Aufgabe"></svg>
+      <div class="chips" id="u-chips" role="group" aria-label="Ergebnisse" hidden></div>
+      <p class="zitat" id="u-zitat" hidden></p>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Wähle ein Zufallsexperiment und zwei Ereignisse A und B. Jede Zahl steht in der Fläche des Mengendiagramms, zu der sie gehört. Tippe auf eine Verknüpfung: Die passende Fläche wird gelb, darunter stehen die Ergebnisse und die Wahrscheinlichkeit.</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung: Schreibweisen zuordnen, Flächen und Ergebnisse antippen, Wahrscheinlichkeiten berechnen, Gegenereignisse finden. Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="mengendiagramme.logik.js"></script>
+<script src="mengendiagramme.js"></script>
+</body>
+</html>

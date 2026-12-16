@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernwerkzeuge Wahrscheinlichkeit – Übersicht</title>
+<meta name="claude:search" content="Übersichtsseite der Lernwerkzeuge Wahrscheinlichkeit für Mathematik Q2 im Grundkurs. Kacheln führen zu interaktiven Werkzeugen wie Baumdiagramm und Vierfeldertafel, Zufallsmaschine oder Histogramm-Werkstatt. Petrolfarbener Rasterhintergrund mit hellen Karten, gemacht für iPads im Unterricht.">
+<link rel="stylesheet" href="assets/wz.css">
+<style>
+  .uebersicht { display: flex; flex-direction: column; gap: 28px; }
+  .gruppe h2 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #BFD9E4; }
+  .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  a.wz, div.wz { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--tinte); background: var(--papier); border-radius: 16px; padding: 18px 20px; min-height: 150px; box-shadow: 0 6px 18px rgba(8,30,40,.25); }
+  a.wz:hover { outline: 3px solid var(--gelb); }
+  .wz .kap { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--grau); }
+  .wz h3 { margin: 0; font-size: 19px; font-weight: 700; }
+  .wz p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--grau); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <span class="logo" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="13" width="3" height="7"/><rect x="10.5" y="6" width="3" height="14"/><rect x="17" y="10" width="3" height="10"/></svg>
+    </span>
+    <div class="titel"><span class="kapitel">Mathematik Q2 · Grundkurs</span><h1>Lernwerkzeuge Wahrscheinlichkeit</h1></div>
+  </header>
+
+  <main class="uebersicht">
+    <section class="gruppe">
+      <h2>VII Daten und Wahrscheinlichkeit</h2>
+      <div class="kacheln">
+        <a class="wz" href="werkzeuge/baum-vierfeldertafel.html">
+          <span class="kap">VII.1 · VII.3</span><h3>Baum &amp; Vierfeldertafel</h3>
+          <p>Baum umkehren, bedingte Wahrscheinlichkeiten, natürliche Häufigkeiten</p>
+        </a>
+        <a class="wz" href="werkzeuge/mengendiagramme.html">
+          <span class="kap">VII.2</span><h3>Mengendiagramme</h3>
+          <p>Gegenereignis, Schnitt, Vereinigung und Komplementmenge; Additionssatz</p>
+        </a>
+        <a class="wz" href="werkzeuge/zufallsmaschine.html">
+          <span class="kap">VII.4</span><h3>Zufallsmaschine</h3>
+          <p>Relative Häufigkeiten, Gesetz der großen Zahlen, Simulieren und Schätzen</p>
+        </a>
+        <a class="wz" href="werkzeuge/streuungslabor.html">
+          <span class="kap">VII.5</span><h3>Streuungslabor</h3>
+          <p>Mittelwert, empirische Varianz und Standardabweichung von Daten</p>
+        </a>
+        <a class="wz" href="werkzeuge/daten-modell.html">
+          <span class="kap">VII.6</span><h3>Daten und Modell</h3>
+          <p>Zufallsgrößen, Erwartungswert und Standardabweichung, faire Spiele</p>
+        </a>
+      </div>
+    </section>
+    <section class="gruppe">
+      <h2>VIII Binomialverteilung</h2>
+      <div class="kacheln">
+        <a class="wz" href="werkzeuge/galton-brett.html">
+          <span class="kap">VIII.1</span><h3>Galton-Brett</h3>
+          <p>Bernoulli-Ketten, Pfade zählen mit dem Pascal-Dreieck, Binomialverteilung</p>
+        </a>
+        <a class="wz" href="werkzeuge/histogramm-werkstatt.html">
+          <span class="kap">VIII.2 – VIII.4</span><h3>Histogramm-Werkstatt</h3>
+          <p>Histogramme, μ = n · p, σ, kumulierte Wahrscheinlichkeiten F(k)</p>
+        </a>
+        <a class="wz" href="werkzeuge/npk-gesucht.html">
+          <span class="kap">VIII.5</span><h3>n, p oder k gesucht</h3>
+          <p>Probleme lösen: Gegenereignis, Logarithmus, systematisches Probieren</p>
+        </a>
+      </div>
+    </section>
+    <section class="gruppe">
+      <h2>Wiederholung</h2>
+      <div class="kacheln">
+        <a class="wz" href="werkzeuge/klausurtrainer.html">
+          <span class="kap">VII – VIII</span><h3>Klausurtrainer</h3>
+          <p>Abituraufgaben Stochastik: Teil A ohne Hilfsmittel, Teil B mit WTR</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>

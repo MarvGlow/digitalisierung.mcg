@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zufallsmaschine – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zu Simulationen: Würfel, Münze, Reißzwecke, Quader und Geburtsmonate tausendfach werfen, absolute und relative Häufigkeiten verfolgen, das empirische Gesetz der großen Zahlen im Verlauf sehen, mehrere Versuchsreihen vergleichen und Wahrscheinlichkeiten schätzen. Übungsmodus mit zehn Aufgaben zu relativer Häufigkeit, Zufallszahlen und Auswertung von Simulationen.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .wurf-knoepfe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .wurf-knoepfe .knopf { padding: 0 4px; font-size: 18px; }
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .klein-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .klein-knoepfe .knopf { min-height: 48px; font-size: 15px; padding: 0 6px; }
+
+  .letzte { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 44px; }
+  .letzte .chip { min-width: 38px; height: 38px; padding: 0 9px; border-radius: 9px; background: var(--flaeche); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .letzte .chip.neu { background: var(--petrol); color: #fff; }
+  .letzte .monat { display: inline-flex; gap: 4px; }
+  .letzte .monat span { min-width: 34px; height: 38px; border-radius: 9px; background: var(--flaeche); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+  .letzte .monat span.dop { background: var(--koralle); color: #fff; }
+  .letzte .leer { color: var(--grau); font-size: 15px; }
+
+  table.haeuf { border-collapse: separate; border-spacing: 4px; width: 100%; font-size: 16px; table-layout: fixed; }
+  .haeuf th:first-child { width: 30%; text-align: left; padding-left: 8px; }
+  .haeuf th { padding: 6px 2px; color: var(--tinte); font-weight: 600; }
+  .haeuf thead th { background: var(--petrol); color: #fff; border-radius: 8px; padding: 0; }
+  .haeuf thead th:first-child { background: transparent; color: var(--tinte); padding-left: 8px; }
+  .haeuf thead button { width: 100%; min-height: 44px; border: 0; background: transparent; color: inherit; font-weight: 700; font-size: 16px; cursor: pointer; border-radius: 8px; padding: 2px; }
+  .haeuf thead button[aria-pressed="true"] { background: var(--gelb); color: var(--tinte); }
+  .haeuf tbody th { background: var(--linie); border-radius: 8px; font-size: 15px; }
+  .haeuf td { background: #fff; border-radius: 8px; text-align: center; font-weight: 600; padding: 9px 2px; }
+  .haeuf td.gewaehlt { background: var(--gelb-hell); }
+  .haeuf tr.modell td { background: var(--tuerkis-hell); color: var(--tuerkis-dk); }
+  .haeuf tr.gesamt td { font-weight: 700; }
+  .haeuf td.markiert { background: var(--gelb-hell); outline: 2px solid var(--gelb); }
+
+  svg.verlauf { width: 100%; height: auto; display: block; }
+  .verlauf .achse { stroke: var(--tinte); stroke-width: 1.5; }
+  .verlauf .gitter { stroke: var(--linie); stroke-width: 1; }
+  .verlauf text { font-size: 14px; fill: var(--grau); }
+  .verlauf .titel { font-size: 15px; fill: var(--tinte); font-weight: 600; }
+  .verlauf .linie { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+  .verlauf .modell { stroke: var(--tuerkis); stroke-width: 2.5; stroke-dasharray: 8 6; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+  .legende span { display: inline-flex; align-items: center; gap: 8px; }
+  .legende i { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
+  .legende i.gestrichelt { background: repeating-linear-gradient(90deg, var(--tuerkis) 0 6px, transparent 6px 10px) !important; }
+
+  .aufgabe-text { margin: 0; font-size: 17px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wahl button { min-height: 52px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 600; font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left; line-height: 1.4; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .zitat { font-size: 21px; font-weight: 700; line-height: 1.45; margin: 0; padding: 18px 20px; background: var(--flaeche); border-radius: var(--radius); }
+  .ziffern { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+  .ziffern span { aspect-ratio: 1; border-radius: 8px; background: #fff; border: 2px solid var(--linie); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .ziffern.hundert { gap: 3px; max-width: 520px; }
+  .ziffern.hundert span { font-size: 11px; border-width: 1px; border-radius: 4px; }
+  .ziffern span.t { background: var(--gelb); border-color: var(--gelb-dk); }
+  .sim { border-collapse: separate; border-spacing: 0 4px; font-size: 18px; width: 100%; max-width: 560px; }
+  .sim-gitter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .sim td { padding: 4px 10px; background: #fff; }
+  .sim td:first-child { color: var(--grau); font-size: 14px; width: 44px; border-radius: 8px 0 0 8px; }
+  .sim td:last-child { letter-spacing: .35em; font-weight: 600; border-radius: 0 8px 8px 0; }
+  .sim tr.ja td { background: var(--tuerkis-hell); }
+  .sim b { color: var(--tuerkis-dk); }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+  .wurf-buehne { display: none; }
+  @media (max-width: 900px) { .wurf-buehne { display: grid; } .wurf-seite { display: none; } }
+  @media (max-width: 600px) { .sim-gitter { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="#1B5E7A"/><circle cx="15" cy="15" r="1.3" fill="#1B5E7A"/><circle cx="15" cy="9" r="1.3" fill="#1B5E7A"/><circle cx="9" cy="15" r="1.3" fill="#1B5E7A"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VII.4</span><h1>Zufallsmaschine</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <label for="experiment">Zufallsexperiment</label>
+        <select id="experiment" class="auswahl"></select>
+        <p class="bedeutung" id="bedeutung"></p>
+      </div>
+      <div class="feld wurf-seite">
+        <span style="font-size:16px;font-weight:600">Werfen</span>
+        <div class="wurf-knoepfe" id="werfen">
+          <button class="knopf" data-k="1">+1</button>
+          <button class="knopf" data-k="10">+10</button>
+          <button class="knopf" data-k="100">+100</button>
+          <button class="knopf" data-k="1000">+1000</button>
+        </div>
+      </div>
+      <div class="klein-knoepfe">
+        <button class="knopf neben" id="neue-reihe">Neue Versuchsreihe</button>
+        <button class="knopf neben" id="zuruecksetzen">Zurücksetzen</button>
+      </div>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600" id="modell-titel">Wahrscheinlichkeit</span>
+        <div class="umschalter" role="group" aria-labelledby="modell-titel" id="modell">
+          <button data-wert="aus" aria-pressed="true">verbergen</button>
+          <button data-wert="an" aria-pressed="false">zeigen</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="karte buehne" aria-label="Versuchsreihen">
+      <div class="zeile"><h2 id="e-titel"></h2></div>
+      <div class="wurf-knoepfe wurf-buehne" aria-label="Werfen">
+        <button class="knopf" data-k="1">+1</button>
+        <button class="knopf" data-k="10">+10</button>
+        <button class="knopf" data-k="100">+100</button>
+        <button class="knopf" data-k="1000">+1000</button>
+      </div>
+      <div class="letzte" id="letzte" aria-label="Letzte Ergebnisse"></div>
+      <table class="haeuf" id="tabelle" aria-label="Häufigkeiten"></table>
+      <svg class="verlauf" id="verlauf" viewBox="0 0 640 300" role="img"></svg>
+      <div class="legende" id="legende"></div>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Wahrscheinlichkeiten schätzen</summary>
+        <div class="klapp-inhalt">
+          <p style="margin:0 0 8px"><span class="begriff">relative Häufigkeit</span> = <span class="bruch"><span>absolute Häufigkeit</span><span>Anzahl n der Versuche</span></span></p>
+          <p style="margin:0 0 8px"><span class="begriff">Empirisches Gesetz der großen Zahlen</span>: Wird ein Zufallsexperiment sehr oft wiederholt, stabilisiert sich die relative Häufigkeit eines Ergebnisses.</p>
+          <p style="margin:0">Die relative Häufigkeit aus vielen Versuchen ist ein <span class="begriff">Schätzwert</span> für die Wahrscheinlichkeit. Mit <span class="begriff">Zufallszahlen</span> kann man ein Experiment auch <span class="begriff">simulieren</span>.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="aufgabe-text" id="u-text"></p>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld" hidden>
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off" placeholder="z. B. 0,35 oder 7/20">
+        </div>
+        <div class="wahl" id="u-wahl" role="group" aria-label="Antwortmöglichkeiten" hidden></div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Darstellung zur Aufgabe">
+      <h2 id="u-titel"></h2>
+      <div id="u-buehne"></div>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Wähle ein Zufallsexperiment und lass die Maschine werfen. Die Tabelle zeigt absolute und relative Häufigkeiten, das Diagramm den Verlauf der relativen Häufigkeit. Tippe in der Tabelle auf ein Ergebnis, um seinen Verlauf zu sehen.</p>
+        <p style="margin:0 0 8px">„Neue Versuchsreihe“ startet eine weitere Reihe (bis zu drei), sodass man die Reihen vergleichen und zusammenfassen kann. Bei Reißzwecke und Quader ist die Wahrscheinlichkeit zunächst verborgen: Sie soll geschätzt werden.</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung. Eingaben als Dezimalzahl (0,35), Prozent (35 %) oder Bruch (7/20). Auf zwei Nachkommastellen gerundete Ergebnisse zählen als richtig. Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="zufallsmaschine.logik.js"></script>
+<script src="zufallsmaschine.js"></script>
+</body>
+</html>

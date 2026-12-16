@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daten und Modell – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zu Zufallsgrößen: Wahrscheinlichkeitsverteilung, Erwartungswert, Varianz und Standardabweichung. Glücksspiele und Augensumme simulieren und den Mittelwert der Daten mit dem Erwartungswert des Modells vergleichen; eigenes Spiel eingeben und fair machen. Übungsmodus mit zehn Aufgaben. Mathematik Oberstufe.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .wurf-knoepfe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .wurf-knoepfe .knopf { padding: 0 4px; font-size: 18px; }
+  .wurf-buehne { display: none; }
+  @media (max-width: 900px) { .wurf-buehne { display: grid; } .wurf-seite { display: none; } }
+  .schalter { display: grid; gap: 8px; }
+  .schalter button { min-height: 46px; border: 2px solid var(--linie); border-radius: 10px; background: #fff; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; }
+  .schalter button i { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--grau); flex: none; }
+  .schalter button[aria-pressed="true"] { border-color: var(--petrol); }
+  .schalter button[aria-pressed="true"] i { background: var(--petrol); border-color: var(--petrol); box-shadow: inset 0 0 0 3px #fff; }
+
+  .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+  .editor .kopf-zelle { font-size: 14px; font-weight: 600; color: var(--grau); }
+  .editor input { min-height: 44px; border: 2px solid var(--linie); border-radius: 10px; padding: 0 10px; font-size: 17px; font-weight: 600; width: 100%; background: #fff; }
+  .editor input.falsch { border-color: var(--koralle); }
+  .editor button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--flaeche); font-size: 22px; cursor: pointer; }
+  .editor-status { font-size: 15px; margin: 0; }
+  .editor-status.ok { color: var(--tuerkis-dk); }
+  .editor-status.falsch { color: var(--koralle-dk); font-weight: 600; }
+
+  table.vert { border-collapse: separate; border-spacing: 4px; width: 100%; font-size: 16px; table-layout: fixed; }
+  .vert th { background: var(--linie); border-radius: 8px; padding: 6px 8px; text-align: left; font-weight: 600; width: 132px; }
+  .vert td { background: #fff; border-radius: 8px; text-align: center; font-weight: 600; padding: 6px 2px; }
+  .vert tr.kopfzeile td { background: var(--petrol); color: #fff; font-weight: 700; }
+  .vert tr.modell td { background: var(--tuerkis-hell); }
+  .vert tr.daten td { background: var(--orange-hell); }
+  .vert.eng { font-size: 14px; }
+  .vert.eng th { width: 104px; }
+
+  svg.diagramm { width: 100%; height: auto; display: block; }
+  .diagramm .achse { stroke: var(--tinte); stroke-width: 1.5; }
+  .diagramm .gitter { stroke: var(--linie); stroke-width: 1; }
+  .diagramm text { font-size: 14px; fill: var(--grau); }
+  .diagramm .titel { font-size: 15px; fill: var(--tinte); font-weight: 600; }
+  .diagramm .modell { fill: var(--tuerkis); }
+  .diagramm .daten { fill: var(--orange); }
+  .diagramm .mu { stroke: var(--koralle); stroke-width: 3; }
+  .diagramm .mu-text { fill: var(--koralle-dk); font-weight: 700; }
+  .diagramm .band { fill: var(--koralle); fill-opacity: .12; }
+  .diagramm .bandrand { stroke: var(--koralle); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .diagramm .linie { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linejoin: round; }
+  .diagramm .mu-gestrichelt { stroke: var(--tuerkis); stroke-width: 2.5; stroke-dasharray: 8 6; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+  .legende span { display: inline-flex; align-items: center; gap: 8px; }
+  .legende i { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
+
+  .kenn { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+  .kenn-gruppe { display: flex; flex-direction: column; gap: 6px; }
+  .kenn-gruppe .reihe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .kenn-gruppe .kachel { padding: 10px 12px; }
+  .kenn-gruppe .kachel .gross { font-size: 19px; }
+  .kenn-gruppe.modell .kachel { background: var(--tuerkis-hell); }
+  .kenn-gruppe.daten .kachel { background: var(--orange-hell); }
+  @media (max-width: 1100px) { .kenn { grid-template-columns: minmax(0, 1fr); } }
+  .rechnung-text { font-size: 17px; line-height: 2; margin: 0; overflow-x: auto; }
+
+  .aufgabe-text { margin: 0; font-size: 17px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wahl button { min-height: 52px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 600; font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left; line-height: 1.4; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .zitat { font-size: 21px; font-weight: 700; line-height: 1.45; margin: 0; padding: 18px 20px; background: var(--flaeche); border-radius: var(--radius); }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; overflow-wrap: anywhere; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="4" height="9" fill="#2A9D8F"/><rect x="10" y="6" width="4" height="14" fill="#2A9D8F"/><rect x="16" y="14" width="4" height="6" fill="#F4A261"/><path d="M3 20h18" stroke="#1B5E7A"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VII.6</span><h1>Daten und Modell</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <label for="modell-wahl">Zufallsgröße</label>
+        <select id="modell-wahl" class="auswahl"></select>
+        <p class="bedeutung" id="bedeutung"></p>
+      </div>
+      <div class="feld" id="editor-feld" hidden>
+        <div class="editor" id="editor"></div>
+        <button class="knopf neben" id="zeile-neu" style="min-height:44px">Zeile hinzufügen</button>
+        <p class="editor-status" id="editor-status" aria-live="polite"></p>
+      </div>
+      <div class="feld wurf-seite">
+        <span style="font-size:16px;font-weight:600">Spielen (Simulation)</span>
+        <div class="wurf-knoepfe" id="spielen">
+          <button class="knopf" data-k="1">+1</button>
+          <button class="knopf" data-k="10">+10</button>
+          <button class="knopf" data-k="100">+100</button>
+          <button class="knopf" data-k="1000">+1000</button>
+        </div>
+      </div>
+      <div class="schalter" id="anzeige">
+        <button data-wert="band" aria-pressed="false"><i></i>Streuung μ ± σ zeigen</button>
+      </div>
+      <button class="knopf neben" id="zuruecksetzen">Simulation zurücksetzen</button>
+    </aside>
+
+    <section class="karte buehne" aria-label="Verteilung">
+      <div class="zeile"><h2 id="e-titel"></h2></div>
+      <div class="wurf-knoepfe wurf-buehne" aria-label="Spielen">
+        <button class="knopf" data-k="1">+1</button>
+        <button class="knopf" data-k="10">+10</button>
+        <button class="knopf" data-k="100">+100</button>
+        <button class="knopf" data-k="1000">+1000</button>
+      </div>
+      <table class="vert" id="vert" aria-label="Wahrscheinlichkeitsverteilung"></table>
+      <svg class="diagramm" id="balken" viewBox="0 0 640 260" role="img"></svg>
+      <div class="legende"><span><i style="background:var(--tuerkis)"></i>Modell: P(X = xᵢ)</span><span><i style="background:var(--orange)"></i>Daten: relative Häufigkeit</span></div>
+      <div class="kenn" id="kenn" aria-live="polite"></div>
+      <svg class="diagramm" id="verlauf" viewBox="0 0 640 230" role="img"></svg>
+      <details class="klapp">
+        <summary>Rechnung</summary>
+        <div class="klapp-inhalt"><p class="rechnung-text" id="rechnung"></p></div>
+      </details>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Erwartungswert und Standardabweichung</summary>
+        <div class="klapp-inhalt">
+          <p style="margin:0 0 8px">Eine <span class="begriff">Zufallsgröße</span> X ordnet jedem Ergebnis eine Zahl zu. Die Tabelle der Werte xᵢ mit P(X = xᵢ) heißt <span class="begriff">Wahrscheinlichkeitsverteilung</span> von X.</p>
+          <p style="margin:0 0 8px"><span class="begriff">Erwartungswert</span>: μ = E(X) = ∑ xᵢ · P(X = xᵢ). Er ist der Mittelwert auf lange Sicht und muss kein möglicher Wert von X sein. Bei einem Spiel mit μ = 0 heißt das Spiel fair.</p>
+          <p style="margin:0 0 8px"><span class="begriff">Varianz</span>: V(X) = ∑ (xᵢ − μ)² · P(X = xᵢ) &nbsp;·&nbsp; <span class="begriff">Standardabweichung</span>: σ = √V(X)</p>
+          <p style="margin:0"><span class="pille daten">Daten</span> x̄ und s &nbsp;↔&nbsp; <span class="pille modell">Modell</span> μ und σ: Aus der Häufigkeit h wird die Wahrscheinlichkeit P, sonst bleiben die Formeln gleich. x̄ ist ein Schätzwert für μ.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="aufgabe-text" id="u-text"></p>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld" hidden>
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off" placeholder="z. B. 0,67 oder 1/6">
+        </div>
+        <div class="wahl" id="u-wahl" role="group" aria-label="Antwortmöglichkeiten" hidden></div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Darstellung zur Aufgabe">
+      <h2 id="u-titel"></h2>
+      <div id="u-buehne"></div>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Wähle eine Zufallsgröße. Tabelle und Diagramm zeigen ihre Wahrscheinlichkeitsverteilung (Modell, türkis) mit Erwartungswert μ. Mit den Spielen-Knöpfen wird das Experiment simuliert: Die relativen Häufigkeiten (Daten, orange) und der Mittelwert x̄ nähern sich dem Modell an.</p>
+        <p style="margin:0 0 8px">Unter „Eigenes Spiel“ lassen sich Werte und Wahrscheinlichkeiten eintragen, z. B. als Bruch 1/6. So kann man ausprobieren, wann ein Spiel fair ist.</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung. Eingaben als Dezimalzahl, Bruch oder Prozent. Gerundete Ergebnisse (zwei Nachkommastellen) zählen als richtig. Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="daten-modell.logik.js"></script>
+<script src="daten-modell.js"></script>
+</body>
+</html>

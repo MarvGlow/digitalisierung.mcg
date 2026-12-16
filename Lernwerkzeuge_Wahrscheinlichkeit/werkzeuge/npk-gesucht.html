@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>n, p oder k gesucht – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zum Problemlösen mit der Binomialverteilung: n gesucht (mindestens ein Treffer mit vorgegebener Sicherheit, Logarithmus), p gesucht (Fehlerquote), k gesucht (systematisches Probieren mit kumulierten Wahrscheinlichkeiten). Rechenwege, Diagramme und Wertetabellen; Übungsmodus mit zehn Aufgaben. Mathematik Oberstufe.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .bedeutung { font-size: 15px; color: var(--grau); line-height: 1.5; margin: 0; }
+  svg.diagramm { width: 100%; height: auto; display: block; }
+  .diagramm .achse { stroke: var(--tinte); stroke-width: 1.5; }
+  .diagramm .gitter { stroke: var(--linie); stroke-width: 1; }
+  .diagramm text { font-size: 15px; fill: var(--grau); }
+  .diagramm .titel { font-size: 15px; fill: var(--tinte); font-weight: 600; }
+  .diagramm .saeule { fill: var(--tuerkis); }
+  .diagramm .saeule.ok { fill: var(--tuerkis); fill-opacity: .4; }
+  .diagramm .saeule.an { fill: var(--koralle); }
+  .diagramm .schwelle { stroke: var(--koralle-dk); stroke-width: 2; stroke-dasharray: 7 5; }
+  .diagramm .schwelle-text { fill: var(--koralle-dk); font-weight: 700; }
+  .diagramm .kurve { fill: none; stroke: var(--petrol); stroke-width: 3; }
+  .diagramm .bereich { fill: var(--tuerkis); fill-opacity: .18; }
+  .diagramm .marke { stroke: var(--koralle); stroke-width: 2.5; }
+  .diagramm .marke-text { fill: var(--koralle-dk); font-weight: 700; }
+  .rechenweg { background: var(--flaeche); border-radius: var(--radius); padding: 14px 16px; font-size: 18px; line-height: 2; }
+  .rechenweg .ergebnis-zeile { font-weight: 700; color: var(--koralle-dk); }
+  .rechenweg .klein { font-size: 15px; color: var(--grau); line-height: 1.5; }
+  sup { font-size: .7em; }
+  table.probe { border-collapse: separate; border-spacing: 4px; font-size: 16px; }
+  .probe th { background: var(--linie); border-radius: 8px; padding: 6px 12px; text-align: left; }
+  .probe td { background: #fff; border-radius: 8px; padding: 6px 12px; text-align: center; font-weight: 600; }
+  .probe td.ja { background: var(--tuerkis-hell); color: var(--tuerkis-dk); }
+  .probe td.nein { background: var(--koralle-hell); color: var(--koralle-dk); }
+  .probe td.treffer { outline: 3px solid var(--koralle); }
+  .zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+
+  .aufgabe-text { margin: 0; font-size: 17px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .wahl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wahl button { min-height: 52px; border: 2px solid var(--petrol); border-radius: var(--radius); background: #fff; color: var(--petrol); font-weight: 600; font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left; line-height: 1.4; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .wahl button.richtig { background: var(--tuerkis-hell); border-color: var(--tuerkis); color: var(--tuerkis-dk); }
+  .zitat { font-size: 20px; font-weight: 700; line-height: 1.5; margin: 0; padding: 18px 20px; background: var(--flaeche); border-radius: var(--radius); }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; overflow-wrap: anywhere; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5M10.5 8v5" stroke="#E76F51"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VIII.5</span><h1>n, p oder k gesucht</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Gesucht ist</span>
+        <div class="umschalter" role="group" aria-label="Gesucht ist" id="gesucht">
+          <button data-wert="n" aria-pressed="true">n</button>
+          <button data-wert="p" aria-pressed="false">p</button>
+          <button data-wert="k" aria-pressed="false">k</button>
+        </div>
+        <p class="bedeutung" id="situation"></p>
+      </div>
+      <div id="felder" class="seite" style="gap:16px"></div>
+    </aside>
+
+    <section class="karte buehne" aria-label="Lösung">
+      <div class="zeile"><h2 id="e-titel"></h2></div>
+      <div class="rechenweg" id="rechenweg" aria-live="polite"></div>
+      <svg class="diagramm" id="diagramm" viewBox="0 0 640 300" role="img"></svg>
+      <div id="probe"></div>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Probleme lösen mit der Binomialverteilung</summary>
+        <div class="klapp-inhalt">
+          <p style="margin:0 0 8px">Von den Größen n, p, k und der Wahrscheinlichkeit P ist eine gesucht. Erst klären: Was ist gegeben, was ist gesucht?</p>
+          <p style="margin:0 0 8px"><b>n gesucht</b> („mindestens ein Treffer mit mindestens …“): Über das <span class="begriff">Gegenereignis</span> 1 − (1 − p)ⁿ ≥ S, dann mit dem <span class="begriff">Logarithmus</span> nach n auflösen. Beim Teilen durch einen negativen Logarithmus dreht sich das Ungleichheitszeichen um; am Ende aufrunden.</p>
+          <p style="margin:0 0 8px"><b>p gesucht</b>: Ungleichung wie (1 − p)ⁿ ≥ S aufstellen und mit der n-ten Wurzel nach p auflösen.</p>
+          <p style="margin:0"><b>k gesucht</b>: <span class="begriff">systematisches Probieren</span> mit F (am WTR: Binomial-CD), bis die Bedingung zum ersten Mal erfüllt ist.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld" hidden>
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="wahl" id="u-wahl" role="group" aria-label="Antwortmöglichkeiten" hidden></div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Aufgabe">
+      <h2 id="u-titel"></h2>
+      <div id="u-buehne"></div>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Wähle, ob n, p oder k gesucht ist, und stelle die gegebenen Größen ein. Das Werkzeug zeigt den Rechenweg, ein Diagramm und eine Wertetabelle zum systematischen Probieren. Die Voreinstellungen entsprechen den Beispielen aus dem Unterricht (Bakterien, Flaschen, Sam).</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung. Bei n und k ist eine ganze Zahl gesucht; bei p zählt die Angabe auf drei gültige Ziffern. Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="npk-gesucht.logik.js"></script>
+<script src="npk-gesucht.js"></script>
+</body>
+</html>

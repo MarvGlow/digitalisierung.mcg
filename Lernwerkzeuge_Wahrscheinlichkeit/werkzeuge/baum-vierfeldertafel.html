@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baum &amp; Vierfeldertafel – Lernwerkzeuge Wahrscheinlichkeit</title>
+<meta name="claude:search" content="Interaktives Lernwerkzeug zu Baumdiagramm und Vierfeldertafel mit bedingten Wahrscheinlichkeiten. Man stellt Wahrscheinlichkeiten mit Reglern ein, dreht den Baum um, tippt Äste und Felder an und sieht die passende Rechnung, ein Häufigkeitsbild mit 1000 Fällen und einen Übungsmodus mit zehn Aufgaben und Rückmeldung. Mathematik Oberstufe, Satz von Bayes, Schnelltest, Alarmanlage.">
+<link rel="stylesheet" href="../assets/wz.css">
+<style>
+  .ansichten { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+  @media (max-width: 1100px) { .ansichten { grid-template-columns: minmax(0, 1fr); } }
+  svg.baum { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  .baum .ast { stroke: var(--tinte); stroke-width: 2; }
+  .baum .treffer { stroke: transparent; stroke-width: 30; }
+  .baum .astwert { font-size: 21px; fill: var(--tinte); }
+  .baum .astwert-hg { fill: var(--papier); }
+  .baum .knoten rect { fill: var(--tuerkis); rx: 8; }
+  .baum .knoten text { fill: #fff; font-weight: 700; font-size: 21px; }
+  .baum .knoten .zahl { font-size: 17px; font-weight: 600; }
+  .baum .blatt { font-size: 20px; fill: var(--tinte); font-weight: 600; }
+  .baum .tz { cursor: pointer; outline: none; }
+  .baum .tz:focus-visible .ast, .baum .tz:focus-visible .blatt { stroke: var(--gelb); }
+  .baum .z .ast { stroke: var(--koralle); stroke-width: 4.5; }
+  .baum .z .blatt, .baum .z .astwert { fill: var(--koralle-dk); font-weight: 700; }
+  .baum .n .ast { stroke: var(--petrol); stroke-width: 4.5; stroke-dasharray: 7 5; }
+  .baum .n .blatt { fill: var(--petrol); font-weight: 700; }
+  .baum .z .knoten rect { fill: var(--koralle); }
+  .baum .ziel { fill: var(--koralle-dk); font-weight: 700; }
+  .baum .wurzel { fill: var(--tinte); }
+  .baum .wurzel-box rect { fill: var(--tinte); rx: 8; }
+  .baum .wurzel-box text { fill: #fff; font-weight: 700; font-size: 17px; }
+
+  table.tafel { border-collapse: separate; border-spacing: 4px; width: 100%; font-size: 16px; table-layout: fixed; }
+  .tafel th:first-child { width: 19%; }
+  .tafel th { font-weight: 700; padding: 6px 2px; text-align: center; color: var(--tinte); }
+  .tafel thead th { background: var(--petrol); color: #fff; border-radius: 8px; }
+  .tafel tbody th { background: var(--linie); border-radius: 8px; }
+  .tafel td { padding: 0; }
+  .tafel td button, .tafel td span.zelle { width: 100%; min-height: 48px; border: 2px solid transparent; border-radius: 8px; background: #fff; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; }
+  .tafel td.rand button, .tafel td.rand span.zelle { background: var(--flaeche); }
+  .tafel td button.z { background: var(--koralle-hell); border-color: var(--koralle); color: var(--koralle-dk); }
+  .tafel td button.n { border-color: var(--petrol); border-style: dashed; }
+  .tafel td span.zelle { cursor: default; }
+  .tafel td span.ziel { background: var(--koralle-hell); border-color: var(--koralle); color: var(--koralle-dk); }
+  .tafel td span.leer { color: #9AAAB4; }
+
+  .rechnung { background: var(--flaeche); border-radius: var(--radius); padding: 14px 16px; font-size: 18px; line-height: 1.9; min-height: 60px; }
+  .rechnung .anz { font-size: 15px; color: var(--grau); line-height: 1.5; }
+  .rechnung.leer { background: transparent; color: var(--grau); font-size: 16px; padding: 4px 2px; min-height: 0; }
+  .unabh { margin: 0; font-size: 15px; color: var(--grau); }
+  .legende { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
+  .legende span { display: inline-flex; align-items: center; gap: 8px; }
+  .legende i { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
+  .bild-satz { font-size: 17px; margin: 0; }
+  #darstellung button { font-size: 14px; }
+  .bedeutung { font-size: 14px; color: var(--grau); line-height: 1.5; margin: 0; }
+  .wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .wahl button[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+  .aufgabe-text { margin: 0; font-size: 17px; line-height: 1.5; }
+  .frage { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .weg { background: var(--tuerkis-hell); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; line-height: 1.7; }
+  .ergebnis { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px 0; }
+  .ergebnis .gross { font-size: 40px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <a class="logo" href="../index.html" aria-label="Zur Übersicht der Lernwerkzeuge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B5E7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="1.6"/><path d="M12 5.6L6 12M12 5.6L18 12M6 12l-3 7M6 12l3 7M18 12l-3 7M18 12l3 7"/></svg>
+    </a>
+    <div class="titel"><span class="kapitel">Kapitel VII.1 und VII.3</span><h1>Baum &amp; Vierfeldertafel</h1></div>
+    <div class="platz"></div>
+    <div class="modus" role="group" aria-label="Modus" id="modus">
+      <button data-wert="erkunden" aria-pressed="true">Erkunden</button>
+      <button data-wert="ueben" aria-pressed="false">Üben</button>
+    </div>
+    <div class="platz"></div>
+    <button class="kopf-knopf" id="hilfe-knopf" aria-label="Hilfe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Erkunden ===================== -->
+  <div class="inhalt" id="erkunden">
+    <aside class="karte seite" aria-label="Einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="feld">
+        <label for="beispiel">Beispiel</label>
+        <select id="beispiel" class="auswahl"></select>
+        <p class="bedeutung" id="bedeutung"></p>
+      </div>
+      <div class="feld" id="eigene-namen" hidden>
+        <label for="name-a">Bedeutung von A</label>
+        <input id="name-a" class="text-eingabe" maxlength="40">
+        <label for="name-b">Bedeutung von B</label>
+        <input id="name-b" class="text-eingabe" maxlength="40">
+      </div>
+      <div class="feld">
+        <div class="feld-kopf"><label for="r-pa" id="l-pa"></label><input class="wert" id="w-pa" inputmode="decimal" aria-labelledby="l-pa"></div>
+        <input type="range" id="r-pa" min="0" max="1000" step="1">
+      </div>
+      <div class="feld">
+        <div class="feld-kopf"><label for="r-pba" id="l-pba"></label><input class="wert" id="w-pba" inputmode="decimal" aria-labelledby="l-pba"></div>
+        <input type="range" id="r-pba" min="0" max="1000" step="1">
+      </div>
+      <div class="feld">
+        <div class="feld-kopf"><label for="r-pbna" id="l-pbna"></label><input class="wert" id="w-pbna" inputmode="decimal" aria-labelledby="l-pbna"></div>
+        <input type="range" id="r-pbna" min="0" max="1000" step="1">
+      </div>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Werte anzeigen als</span>
+        <div class="umschalter" role="group" aria-label="Werte anzeigen als" id="darstellung" style="font-size:14px">
+          <button data-wert="p" aria-pressed="true">Wahrscheinlichkeit</button>
+          <button data-wert="n" aria-pressed="false">Anzahl</button>
+        </div>
+        <select id="anzahl-n" class="auswahl" aria-label="Anzahl der Fälle" hidden>
+          <option value="100">bei 100 Fällen</option>
+          <option value="1000" selected>bei 1000 Fällen</option>
+          <option value="10000">bei 10 000 Fällen</option>
+          <option value="100000">bei 100 000 Fällen</option>
+        </select>
+      </div>
+      <div class="feld">
+        <span style="font-size:16px;font-weight:600">Baum beginnt mit</span>
+        <div class="umschalter" role="group" aria-label="Baum beginnt mit" id="richtung">
+          <button data-wert="A" aria-pressed="true" id="richtung-a">A</button>
+          <button data-wert="B" aria-pressed="false" id="richtung-b">B</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="karte buehne" aria-label="Darstellung">
+      <div class="zeile">
+        <h2 id="e-titel">Alarmanlage</h2>
+        <div class="platz"></div>
+        <div class="umschalter" role="group" aria-label="Ansicht" id="ansicht" style="min-width:320px">
+          <button data-wert="baum" aria-pressed="true">Baum &amp; Tafel</button>
+          <button data-wert="bild" aria-pressed="false">Häufigkeitsbild</button>
+        </div>
+      </div>
+      <div class="ansichten" id="ansicht-baum">
+        <svg class="baum" id="baum" viewBox="0 0 560 370" role="group" aria-label="Baumdiagramm"></svg>
+        <table class="tafel" id="tafel" aria-label="Vierfeldertafel"></table>
+      </div>
+      <div id="ansicht-bild" hidden>
+        <svg id="bild" viewBox="0 0 640 400" style="width:100%;height:auto;display:block" role="img"></svg>
+        <div class="legende" id="bild-legende" style="margin-top:12px"></div>
+      </div>
+      <div class="rechnung leer" id="rechnung" aria-live="polite"></div>
+      <p class="unabh" id="unabh"></p>
+      <details class="klapp">
+        <summary><span class="pille merke">Merke</span> Bedingte Wahrscheinlichkeit</summary>
+        <div class="klapp-inhalt">
+          <p style="margin:0 0 8px">P<sub>A</sub>(B) heißt <span class="begriff">bedingte Wahrscheinlichkeit</span> von B unter der Bedingung A:
+            P<sub>A</sub>(B) = <span class="bruch"><span>P(A ∩ B)</span><span>P(A)</span></span></p>
+          <p style="margin:0 0 8px">Im Baum stehen auf den Ästen der zweiten Stufe bedingte Wahrscheinlichkeiten. In der <span class="begriff">Vierfeldertafel</span> stehen innen die Schnitte, außen die Summen.</p>
+          <p style="margin:0">A und B sind <span class="begriff">stochastisch unabhängig</span>, wenn P<sub>A</sub>(B) = P(B) gilt, also P(A ∩ B) = P(A) · P(B).</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Üben ===================== -->
+  <div class="inhalt" id="ueben" hidden>
+    <aside class="karte seite" aria-label="Aufgabe">
+      <div id="u-laeuft" class="seite" style="gap:18px">
+        <div class="zeile"><span class="pille uebung">Übung</span><span id="u-nummer" style="font-size:15px;color:var(--grau)"></span></div>
+        <div class="fortschritt" id="u-fortschritt" role="img"></div>
+        <p class="aufgabe-text" id="u-text"></p>
+        <p class="bedeutung" id="u-legende"></p>
+        <p class="frage" id="u-frage"></p>
+        <div class="feld" id="u-eingabe-feld">
+          <label for="u-eingabe">Deine Antwort</label>
+          <input id="u-eingabe" class="antwort" inputmode="decimal" autocomplete="off" placeholder="z. B. 0,284 oder 28,4 % oder 2/7">
+        </div>
+        <div class="wahl" id="u-wahl" hidden>
+          <button class="knopf neben" data-wert="ja" aria-pressed="false">Ja, unabhängig</button>
+          <button class="knopf neben" data-wert="nein" aria-pressed="false">Nein, abhängig</button>
+        </div>
+        <div id="u-meldung"></div>
+        <div class="knopf-reihe">
+          <button class="knopf neben" id="u-tipp">Tipp</button>
+          <button class="knopf" id="u-pruefen">Prüfen</button>
+        </div>
+      </div>
+      <div id="u-ende" class="ergebnis" hidden>
+        <span class="pille uebung">Runde beendet</span>
+        <div class="gross" id="u-ergebnis"></div>
+        <div class="fortschritt" id="u-fortschritt-ende" style="width:100%"></div>
+        <button class="knopf" id="u-neu" style="width:100%">Neue Runde</button>
+      </div>
+    </aside>
+    <section class="karte buehne" aria-label="Darstellung zur Aufgabe">
+      <div class="zeile"><h2 id="u-ansicht-titel">Baumdiagramm</h2></div>
+      <svg class="baum" id="u-baum" viewBox="0 0 560 370" role="img" aria-label="Baumdiagramm zur Aufgabe"></svg>
+      <table class="tafel" id="u-tafel" aria-label="Vierfeldertafel zur Aufgabe" hidden></table>
+      <div class="weg" id="u-weg" hidden></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="hilfe" id="hilfe">
+  <div class="hilfe-kopf"><h2>Hilfe</h2><button class="schliessen" aria-label="Schließen">×</button></div>
+  <div class="hilfe-inhalt">
+    <details class="klapp" open>
+      <summary>So funktioniert das Werkzeug</summary>
+      <div class="klapp-inhalt">
+        <p style="margin:0 0 8px"><b>Erkunden:</b> Wähle ein Beispiel oder stelle eigene Werte ein. Tippe auf einen Ast, ein Ende des Baums oder ein Feld der Tafel: Die passende Rechnung erscheint, und die beteiligten Stellen werden in Baum und Tafel markiert (rot: Zähler bzw. Pfad, gestrichelt: Nenner).</p>
+        <p style="margin:0 0 8px">„Baum beginnt mit“ dreht den Baum um. „Anzahl“ zeigt natürliche Häufigkeiten, das Häufigkeitsbild zeigt 1000 Fälle.</p>
+        <p style="margin:0"><b>Üben:</b> Zehn Aufgaben mit Rückmeldung. Eingaben als Dezimalzahl (0,284), Prozent (28,4 %) oder Bruch (2/7). Nach zwei Fehlversuchen wird die Lösung gezeigt.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<script src="../assets/wz.js"></script>
+<script src="baum-vierfeldertafel.logik.js"></script>
+<script src="baum-vierfeldertafel.js"></script>
+</body>
+</html>
