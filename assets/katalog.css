@@ -25,7 +25,7 @@ button { cursor: pointer; }
 /* Kopf */
 .kopf { background: var(--blatt); border-bottom: 1px solid var(--linie); }
 .kopf .rahmen { display: flex; align-items: center; gap: 16px; padding-top: 16px; }
-.kopf img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.marke { width: 60px; height: 60px; flex: none; display: grid; place-items: center; background: var(--tinte); color: #fff; border-radius: 6px; font: 750 2rem/1 var(--titel); font-stretch: 85%; }
 .kopf h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 800; font-stretch: 88%; }
 .kopf p { margin: 2px 0 0; color: var(--leise); }
 .reiter { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }

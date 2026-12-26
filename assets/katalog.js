@@ -104,7 +104,7 @@ function istNeu(datum) {
   return alter > -864e5 && alter < 30 * 864e5;
 }
 function kachel(s, zeigeQr) {
-  const titel = el("h2", {}, el("a", { href: s.datei }, s.titel));
+  const titel = el("h2", {}, el("a", { href: s.datei, target: "_blank", rel: "noopener" }, s.titel));
   if (istNeu(s.hinzugefuegt)) titel.append(el("span", { className: "neu" }, "Neu"));
   const fuss = el("div", { className: "fuss-zeile" }, el("span", {}, [s.typ, s.dauer === "offen" ? "" : s.dauer].filter(Boolean).join(" · ")));
   if (zeigeQr) fuss.append(el("button", { type: "button", "aria-label": `QR-Code für ${s.titel} zeigen`, onclick: () => zeigeQr(s.titel, new URL(s.datei, location.href).href) }, "QR-Code"));

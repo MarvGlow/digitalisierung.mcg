@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lernspiele und Tools – Marie-Curie-Gymnasium Düsseldorf</title>
+<title>Lernspiele und Tools</title>
 <meta name="description" content="Lernspiele, Tools und Fortbildungen nach Fach, Thema und Klasse suchen und direkt öffnen.">
-<link rel="icon" href="assets/favicon.png">
+<link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/schriften.css">
 <link rel="stylesheet" href="assets/katalog.css">
 </head>
 <body>
 <header class="kopf">
   <div class="rahmen">
-    <img src="assets/bildmarke.png" alt="">
+    <span class="marke" aria-hidden="true">Lt</span>
     <div>
       <h1>Lernspiele und Tools</h1>
-      <p>Marie-Curie-Gymnasium Düsseldorf</p>
+      <p>Nach Fach, Thema und Klasse suchen und direkt öffnen</p>
     </div>
   </div>
   <nav class="rahmen reiter" id="reiter" aria-label="Bereich"></nav>
@@ -39,7 +39,7 @@
 </main>
 
 <footer>
-  <div class="rahmen"><span>Kein Login nötig.</span><a href="eintrag.html">Inhalt hinzufügen (für Lehrkräfte)</a></div>
+  <div class="rahmen"><span>Kein Login nötig.</span><a href="impressum.html">Impressum und Datenschutz</a><a href="eintrag.html">Inhalt hinzufügen (für Lehrkräfte)</a></div>
 </footer>
 
 <dialog id="qr" aria-labelledby="qr-titel">
@@ -64,8 +64,7 @@ const AUSWAHL = [
   ["dauer", "Jede Dauer", s => [s.dauer], DAUERN]
 ];
 let liste = [], treffer = [];
-/* Der Zustand steht in der Adresse: So lassen sich gefilterte Links teilen,
-   und „Zurück“ aus einem Spiel führt wieder zur selben Auswahl. */
+/* Der Zustand steht in der Adresse: So lassen sich gefilterte Links teilen. */
 const z = { bereich: "unterricht", q: "", fach: "", klasse: "", thema: "", typ: "", dauer: "" };
 
 function leseAdresse() {
@@ -158,7 +157,7 @@ function zeigeQr(titel, adresse) {
 $("suchform").addEventListener("submit", e => { e.preventDefault(); $("suche").blur(); });
 $("suche").addEventListener("input", e => setze({ q: e.target.value.trim() }));
 $("zurueck").addEventListener("click", () => { $("suche").value = ""; setze({ ...LEER, q: "" }); $("suche").focus(); });
-$("zufall").addEventListener("click", () => { location.href = treffer[Math.floor(Math.random() * treffer.length)].datei; });
+$("zufall").addEventListener("click", () => { window.open(treffer[Math.floor(Math.random() * treffer.length)].datei, "_blank", "noopener"); });
 $("teilen").addEventListener("click", () => zeigeQr("Diese Auswahl", location.href));
 $("qr-zu").addEventListener("click", () => $("qr").close());
 $("qr").addEventListener("click", e => { if (e.target === $("qr")) $("qr").close(); });
