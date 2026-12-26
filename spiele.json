@@ -1,0 +1,638 @@
+[
+  {
+    "titel": "MathRacer",
+    "kuerzel": "Mr",
+    "datei": "unterricht/mathe/mathracer.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Brüche und rationale Zahlen",
+    "klassen": [
+      "6",
+      "7"
+    ],
+    "typ": "Spiel",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Kart fahren und Rechenaufgaben lösen: Dezimalzahlen, Brüche, Vorzeichen und Klammern in vier Leveln.",
+    "schlagwoerter": [
+      "Rennspiel",
+      "Dezimalzahlen",
+      "Bruchrechnung",
+      "negative Zahlen",
+      "Rechengesetze"
+    ],
+    "hinzugefuegt": "2026-11-08"
+  },
+  {
+    "titel": "Klammer-Werkstatt",
+    "kuerzel": "Kw",
+    "datei": "unterricht/mathe/klammer-werkstatt.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Terme",
+    "klassen": [
+      "7"
+    ],
+    "typ": "Übung",
+    "dauer": "über 20 Min.",
+    "beschreibung": "Minusklammern auflösen, ausmultiplizieren und ausklammern. Mit Plättchen und Zahlengerade zum Verstehen.",
+    "schlagwoerter": [
+      "Distributivgesetz",
+      "Minusklammer",
+      "Ausklammern",
+      "Ausmultiplizieren",
+      "rationale Zahlen"
+    ],
+    "hinzugefuegt": "2026-10-14"
+  },
+  {
+    "titel": "Term-Turbo",
+    "kuerzel": "Tt",
+    "datei": "unterricht/mathe/term-turbo.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Terme",
+    "klassen": [
+      "7",
+      "8"
+    ],
+    "typ": "Quiz",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Zehn Aufgaben zum Zusammenfassen, Ausmultiplizieren und Ausklammern von Termen.",
+    "schlagwoerter": [
+      "Algebra",
+      "Variablen",
+      "vereinfachen"
+    ],
+    "hinzugefuegt": "2026-10-15"
+  },
+  {
+    "titel": "Lineare-Funktionen-Challenge",
+    "kuerzel": "Lf",
+    "datei": "unterricht/mathe/lineare-funktionen-challenge.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Funktionen",
+    "klassen": [
+      "8"
+    ],
+    "typ": "Quiz",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Zehn Aufgaben rund um lineare Funktionen, zum Beispiel Funktionswerte berechnen.",
+    "schlagwoerter": [
+      "Gerade",
+      "Steigung",
+      "Funktionswert",
+      "Funktionsgleichung"
+    ],
+    "hinzugefuegt": "2026-10-15"
+  },
+  {
+    "titel": "Parabel-Quiz",
+    "kuerzel": "Pq",
+    "datei": "unterricht/mathe/parabel-quiz.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Funktionen",
+    "klassen": [
+      "9"
+    ],
+    "typ": "Quiz",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Zehn Aufgaben zu quadratischen Funktionen und ihrem Scheitelpunkt.",
+    "schlagwoerter": [
+      "quadratische Funktionen",
+      "Scheitelpunktform",
+      "Parabeln"
+    ],
+    "hinzugefuegt": "2026-10-15"
+  },
+  {
+    "titel": "Dynamische Parabeltransformation",
+    "kuerzel": "Pt",
+    "datei": "unterricht/mathe/parabeltransformation.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Funktionen",
+    "klassen": [
+      "9"
+    ],
+    "typ": "Simulation",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Mit Schiebereglern strecken, spiegeln und verschieben und sofort sehen, wie sich die Parabel verändert.",
+    "schlagwoerter": [
+      "quadratische Funktionen",
+      "Scheitelpunktform",
+      "Parameter",
+      "Graph"
+    ],
+    "hinzugefuegt": "2026-11-22"
+  },
+  {
+    "titel": "Exponentielles Wachstum",
+    "kuerzel": "Ew",
+    "datei": "unterricht/mathe/exponentielles-wachstum.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Funktionen",
+    "klassen": [
+      "10",
+      "EF"
+    ],
+    "typ": "Quiz",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Zehn Aufgaben zum exponentiellen Wachstum, zum Beispiel zu Wachstumsfaktor und Prozentsatz.",
+    "schlagwoerter": [
+      "Exponentialfunktion",
+      "Wachstumsfaktor",
+      "Prozent"
+    ],
+    "hinzugefuegt": "2026-10-15"
+  },
+  {
+    "titel": "Gauß-Werkstatt",
+    "kuerzel": "Gw",
+    "datei": "unterricht/mathe/gauss-werkstatt.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Lineare Gleichungssysteme",
+    "klassen": [
+      "Q1",
+      "Q2"
+    ],
+    "typ": "Übung",
+    "dauer": "über 20 Min.",
+    "beschreibung": "Lineare Gleichungssysteme mit dem Gauß-Verfahren lösen: Erklärung, Training, Sonderfälle und Anwendungen.",
+    "schlagwoerter": [
+      "LGS",
+      "Matrix",
+      "Stufenform",
+      "Vektorgeometrie",
+      "Ebene",
+      "Gleichungen"
+    ],
+    "hinzugefuegt": "2026-11-13"
+  },
+  {
+    "titel": "Baum & Vierfeldertafel",
+    "kuerzel": "Bv",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/baum-vierfeldertafel.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Übung",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Baumdiagramme umkehren, bedingte Wahrscheinlichkeiten und natürliche Häufigkeiten.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Baumdiagramm",
+      "bedingte Wahrscheinlichkeit"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Mengendiagramme",
+    "kuerzel": "Md",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/mengendiagramme.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Übung",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Gegenereignis, Schnitt, Vereinigung und Komplementmenge mit dem Additionssatz.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Venn-Diagramm",
+      "Ereignisse",
+      "Additionssatz"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Zufallsmaschine",
+    "kuerzel": "Zm",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/zufallsmaschine.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Simulation",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Zufallsversuche simulieren: relative Häufigkeiten und das Gesetz der großen Zahlen.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Simulation",
+      "relative Häufigkeit",
+      "schätzen"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Streuungslabor",
+    "kuerzel": "Sl",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/streuungslabor.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Simulation",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Mittelwert, empirische Varianz und Standardabweichung von Daten erkunden.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Mittelwert",
+      "Varianz",
+      "Standardabweichung",
+      "Daten"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Daten und Modell",
+    "kuerzel": "Dm",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/daten-modell.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Übung",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Zufallsgrößen, Erwartungswert, Standardabweichung und faire Spiele.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Zufallsgröße",
+      "Erwartungswert",
+      "faires Spiel"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Galton-Brett",
+    "kuerzel": "Gb",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/galton-brett.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Simulation",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Bernoulli-Ketten, Pfade im Pascal-Dreieck und die Binomialverteilung am Galton-Brett.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Binomialverteilung",
+      "Bernoulli",
+      "Pfade"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Histogramm-Werkstatt",
+    "kuerzel": "Hw",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/histogramm-werkstatt.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Simulation",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Histogramme der Binomialverteilung mit Erwartungswert, Sigma und kumulierten Wahrscheinlichkeiten.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Binomialverteilung",
+      "Erwartungswert",
+      "Standardabweichung",
+      "kumuliert"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "n, p oder k gesucht",
+    "kuerzel": "Np",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/npk-gesucht.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Übung",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Probleme zur Binomialverteilung lösen: Gegenereignis, Logarithmus, systematisches Probieren.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Binomialverteilung",
+      "Mindestens-Aufgaben",
+      "Logarithmus"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Klausurtrainer Stochastik",
+    "kuerzel": "Kt",
+    "datei": "unterricht/mathe/wahrscheinlichkeit/werkzeuge/klausurtrainer.html",
+    "bereich": "Unterricht",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q2"
+    ],
+    "typ": "Übung",
+    "dauer": "über 20 Min.",
+    "beschreibung": "Abituraufgaben zur Stochastik: Teil A ohne Hilfsmittel, Teil B mit Taschenrechner.",
+    "schlagwoerter": [
+      "Stochastik",
+      "Abitur",
+      "Klausur",
+      "Prüfung",
+      "Binomialverteilung"
+    ],
+    "hinzugefuegt": "2026-12-16"
+  },
+  {
+    "titel": "Komma-Kommando",
+    "kuerzel": "Ko",
+    "datei": "unterricht/deutsch/komma-kommando.html",
+    "bereich": "Unterricht",
+    "fach": "Deutsch",
+    "thema": "Zeichensetzung",
+    "klassen": [
+      "6",
+      "7",
+      "8"
+    ],
+    "typ": "Spiel",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Fehlende Kommas gegen die Zeit setzen. Bei Fehlern erscheint die passende Regel.",
+    "schlagwoerter": [
+      "Kommasetzung",
+      "Rechtschreibung",
+      "Nebensatz",
+      "Grammatik"
+    ],
+    "hinzugefuegt": "2026-10-11"
+  },
+  {
+    "titel": "Vocab Snake",
+    "kuerzel": "Vs",
+    "datei": "unterricht/englisch/vocab-snake.html",
+    "bereich": "Unterricht",
+    "fach": "Englisch",
+    "thema": "Wortschatz",
+    "klassen": [
+      "5",
+      "6"
+    ],
+    "typ": "Spiel",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Die Schlange zum richtigen englischen Wort steuern: Essen, Tiere und Schule.",
+    "schlagwoerter": [
+      "Vokabeln",
+      "vocabulary",
+      "Vokabelschlange",
+      "food",
+      "animals",
+      "school"
+    ],
+    "hinzugefuegt": "2026-10-11"
+  },
+  {
+    "titel": "Erbgang-Detektiv",
+    "kuerzel": "Ed",
+    "datei": "unterricht/biologie/erbgang-detektiv.html",
+    "bereich": "Unterricht",
+    "fach": "Biologie",
+    "thema": "Genetik",
+    "klassen": [
+      "EF",
+      "Q1"
+    ],
+    "typ": "Übung",
+    "dauer": "über 20 Min.",
+    "beschreibung": "Stammbäume analysieren: Erbgänge begründet ausschließen, Genotypen zuordnen, Risiken berechnen.",
+    "schlagwoerter": [
+      "Stammbaum",
+      "Stammbaumanalyse",
+      "Vererbung",
+      "autosomal",
+      "X-chromosomal"
+    ],
+    "hinzugefuegt": "2026-11-22"
+  },
+  {
+    "titel": "Grundrechte-Check",
+    "kuerzel": "Gc",
+    "datei": "unterricht/politik/grundrechte-check.html",
+    "bereich": "Unterricht",
+    "fach": "Politik",
+    "thema": "Grundrechte",
+    "klassen": [
+      "7"
+    ],
+    "typ": "Quiz",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Welches Grundrecht ist betroffen, und darf der Staat es einschränken? Blitz-Zuordnung und fünf Fälle.",
+    "schlagwoerter": [
+      "Wirtschaft-Politik",
+      "Grundgesetz",
+      "Verfassung",
+      "Recht"
+    ],
+    "hinzugefuegt": "2026-11-02"
+  },
+  {
+    "titel": "Wer steht wo?",
+    "kuerzel": "Ww",
+    "datei": "unterricht/knobeln/wer-steht-wo.html",
+    "bereich": "Unterricht",
+    "fach": "Knobeln",
+    "thema": "Logik",
+    "klassen": [
+      "5",
+      "6",
+      "7"
+    ],
+    "typ": "Spiel",
+    "dauer": "10–20 Min.",
+    "beschreibung": "Aus Hinweisen schließen, wer wohin gehört. Drei Stufen von Tierhäusern bis Laternen.",
+    "schlagwoerter": [
+      "Logikrätsel",
+      "Rätsel",
+      "Vertretungsstunde"
+    ],
+    "hinzugefuegt": "2026-10-16"
+  },
+  {
+    "titel": "Laternenabend",
+    "kuerzel": "La",
+    "datei": "unterricht/knobeln/laternenabend.html",
+    "bereich": "Unterricht",
+    "fach": "Knobeln",
+    "thema": "Logik",
+    "klassen": [
+      "5",
+      "6",
+      "7"
+    ],
+    "typ": "Spiel",
+    "dauer": "bis 10 Min.",
+    "beschreibung": "Alle Laternen löschen, aber jede schaltet auch ihre Nachbarn um. Drei Größen.",
+    "schlagwoerter": [
+      "Lichter aus",
+      "Logikrätsel",
+      "Rätsel",
+      "Vertretungsstunde"
+    ],
+    "hinzugefuegt": "2026-10-12"
+  },
+  {
+    "titel": "Analysisrechner",
+    "kuerzel": "Ar",
+    "datei": "tools/mathe-rechner/analysisrechner.html",
+    "bereich": "Tools",
+    "fach": "Mathe",
+    "thema": "Analysis",
+    "klassen": [
+      "Q1",
+      "Q2"
+    ],
+    "typ": "Rechner",
+    "dauer": "offen",
+    "beschreibung": "Aufgaben der Analysis lösen, exakt und gerundet, mit Zwischenergebnissen.",
+    "schlagwoerter": [
+      "Ableitung",
+      "Integral",
+      "Nullstellen",
+      "Extrempunkte",
+      "Wendepunkte",
+      "Kurvendiskussion"
+    ],
+    "hinzugefuegt": "2026-11-21"
+  },
+  {
+    "titel": "Stochastikrechner",
+    "kuerzel": "Sr",
+    "datei": "tools/mathe-rechner/stochastikrechner.html",
+    "bereich": "Tools",
+    "fach": "Mathe",
+    "thema": "Wahrscheinlichkeit",
+    "klassen": [
+      "Q1",
+      "Q2"
+    ],
+    "typ": "Rechner",
+    "dauer": "offen",
+    "beschreibung": "Wahrscheinlichkeiten und Kennwerte berechnen, mit Zwischenergebnissen.",
+    "schlagwoerter": [
+      "Binomialverteilung",
+      "Statistik",
+      "Wahrscheinlichkeitsrechnung"
+    ],
+    "hinzugefuegt": "2026-11-21"
+  },
+  {
+    "titel": "Vektorrechner",
+    "kuerzel": "Vr",
+    "datei": "tools/mathe-rechner/vektorrechner.html",
+    "bereich": "Tools",
+    "fach": "Mathe",
+    "thema": "Analytische Geometrie",
+    "klassen": [
+      "Q1",
+      "Q2"
+    ],
+    "typ": "Rechner",
+    "dauer": "offen",
+    "beschreibung": "Geraden, Ebenen, Lagebeziehungen, Abstände, Winkel und Spiegelungen berechnen.",
+    "schlagwoerter": [
+      "Vektoren",
+      "Vektorgeometrie",
+      "Skalarprodukt"
+    ],
+    "hinzugefuegt": "2026-11-21"
+  },
+  {
+    "titel": "Valence",
+    "kuerzel": "Va",
+    "datei": "tools/chemie/valence.html",
+    "bereich": "Tools",
+    "fach": "Chemie",
+    "thema": "Moleküle",
+    "klassen": [
+      "9",
+      "10",
+      "EF",
+      "Q1",
+      "Q2"
+    ],
+    "typ": "Werkzeug",
+    "dauer": "offen",
+    "beschreibung": "Moleküle bauen und als Struktur- oder Halbstrukturformel darstellen, mit Periodensystem.",
+    "schlagwoerter": [
+      "Molekülbaukasten",
+      "Lewis-Formel",
+      "Strukturformel",
+      "organische Chemie",
+      "EPA-Modell",
+      "PSE"
+    ],
+    "hinzugefuegt": "2026-12-15"
+  },
+  {
+    "titel": "Notenschlüssel-Rechner",
+    "kuerzel": "Nr",
+    "datei": "tools/lehrkraft/notenschluessel-rechner.html",
+    "bereich": "Tools",
+    "fach": "Organisation",
+    "thema": "Leistungsbewertung",
+    "klassen": [],
+    "typ": "Rechner",
+    "dauer": "offen",
+    "beschreibung": "Notentabellen für Sek I und Sek II erstellen und kopieren.",
+    "schlagwoerter": [
+      "Noten",
+      "Klassenarbeit",
+      "Klausur",
+      "Punkte",
+      "Bewertung",
+      "Lehrkraft",
+      "Notenpunkte"
+    ],
+    "hinzugefuegt": "2026-11-22"
+  },
+  {
+    "titel": "Digitaler Adventskalender 2026",
+    "kuerzel": "Ak",
+    "datei": "fortbildung/adventskalender-2026/index.html",
+    "bereich": "Fortbildung",
+    "fach": "Medienbildung",
+    "thema": "Digitale Tipps",
+    "klassen": [],
+    "typ": "Infoseite",
+    "dauer": "offen",
+    "beschreibung": "24 kurze Tipps für das Kollegium: Recht in NRW, Tools, Unterricht und Selbstorganisation.",
+    "schlagwoerter": [
+      "Adventskalender",
+      "Datenschutz",
+      "KI",
+      "Urheberrecht",
+      "Kollegium",
+      "Digitalisierung"
+    ],
+    "hinzugefuegt": "2026-11-21"
+  }
+]

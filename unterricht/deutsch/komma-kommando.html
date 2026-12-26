@@ -168,7 +168,6 @@ const RANKS = [
   {min:120, name:"Komma-Kommandant:in"}
 ];
 const GAME_MS = 60000;
-const STORAGE_KEY = "komma_kommando_best";
 
 /* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
@@ -183,9 +182,7 @@ function rankFor(s){
   for(const x of RANKS) if(s >= x.min) r = x;
   return r;
 }
-let best = 0;
-try { best = parseInt(localStorage.getItem(STORAGE_KEY),10) || 0; } catch(e){}   // Safari privat: kein Absturz
-function saveBest(){ try { localStorage.setItem(STORAGE_KEY, String(best)); } catch(e){} }
+let best = 0;   // gilt nur bis zum Neuladen (geteilte Schul-iPads)
 
 /* ---------- Spielzustand ---------- */
 let state = "start";   // start | play | feedback | over
@@ -374,7 +371,7 @@ function endGame(){
   state = "over";
   clearInterval(timerId);
   const newRecord = score > best;
-  if(newRecord){ best = score; saveBest(); }
+  if(newRecord){ best = score; }
   showOverlay(box => {
     box.appendChild(el("div","big","⏱️"));
     box.appendChild(el("h2","","Zeit abgelaufen"));

@@ -315,7 +315,7 @@ footer button{background:none;border:0;color:var(--pri);text-decoration:underlin
 </main>
 
 <footer>
-  Punkte, Sterne und Abzeichen werden nur lokal in diesem Browser gespeichert.
+  Punkte, Sterne und Abzeichen gelten nur für diesen Aufruf. Es wird nichts gespeichert.
 </footer>
 
 <div class="modal" id="badgeModal"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Deine Abzeichen</h2><button class="btn" id="closeModal">Schließen</button></div><div id="badgeList"></div></div></div>
@@ -509,10 +509,8 @@ function genSpecial(kind){
 /* =====================================================================
    5) SPIELSTAND, PUNKTE, ABZEICHEN
    ===================================================================== */
-const KEY='gaussWerkstatt_v1';
 const S={view:'lgs',points:0,stars:{},badges:{},bestStreak:0,apps:{},special:{}};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d) Object.assign(S,d);}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){} // bewusst leer: Jeder Aufruf startet neu (geteilte Schul-iPads)
 const BADGES=[
   {id:'first',ic:'👣',t:'Erster Schritt',d:'Erste Umformung richtig berechnet'},
   {id:'treppe',ic:'🪜',t:'Treppenbauer:in',d:'Zum ersten Mal die Stufenform erreicht'},

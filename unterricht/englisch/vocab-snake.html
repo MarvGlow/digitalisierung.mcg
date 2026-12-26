@@ -124,7 +124,7 @@
         <button data-speed="easy" aria-pressed="false">🐢 Easy</button>
         <button data-speed="normal" aria-pressed="true">🐇 Normal</button>
       </div>
-      <p class="hint">★★★ = ohne Fehler (falsches Wort oder Selbstbiss) · Das Spiel merkt sich deine beste Runde (im Browser).</p>
+      <p class="hint">★★★ = ohne Fehler (falsches Wort oder Selbstbiss) · Deine beste Runde bleibt bis zum Schließen der Seite sichtbar.</p>
     </div>
   </section>
 
@@ -197,15 +197,15 @@ const TOPICS = [
 const G = 10;                                   // Spielfeld: G x G Felder (G muss gerade sein, siehe selfBite)
 const SPEEDS = { easy: 520, normal: 340 };      // Millisekunden pro Schritt
 const START_LIVES = 3;
-const STORE_KEY = 'vocabSnakeStars';
+const bestStars = {};   // gilt nur bis zum Neuladen (geteilte Schul-iPads)
 
 /* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
 const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function loadBest(){ try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e){ return {}; } }
+function loadBest(){ return bestStars; }
 function saveBest(id, stars){
-  try { const b = loadBest(); if ((b[id]||0) < stars){ b[id] = stars; localStorage.setItem(STORE_KEY, JSON.stringify(b)); } } catch(e){ /* z. B. privater Modus */ }
+  try { const b = loadBest(); if ((b[id]||0) < stars){ b[id] = stars; } } catch(e){ /* z. B. privater Modus */ }
 }
 function wrapDist(a, b){ const d = Math.abs(a - b); return Math.min(d, G - d); }
 

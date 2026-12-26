@@ -1,0 +1,106 @@
+/* Gestaltung der Übersicht und des Eingabeformulars.
+   Leitmotiv: Jeder Inhalt ist ein „Element“ wie im Periodensystem. */
+:root {
+  --tinte: #1e2a3f;
+  --leise: #55617a;
+  --grund: #eef1f5;
+  --blatt: #ffffff;
+  --linie: #cfd6e1;
+  --fokus: #b4530a;
+  --titel: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--grund); color: var(--tinte); font: 17px/1.45 var(--text); }
+.rahmen { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { font-family: var(--titel); line-height: 1.12; margin: 0; text-wrap: balance; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select, input { min-height: 44px; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+
+/* Kopf */
+.kopf { background: var(--blatt); border-bottom: 1px solid var(--linie); }
+.kopf .rahmen { display: flex; align-items: center; gap: 16px; padding-top: 16px; }
+.kopf img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.kopf h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 800; font-stretch: 88%; }
+.kopf p { margin: 2px 0 0; color: var(--leise); }
+.reiter { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+.reiter button { border: 0; background: none; padding: 10px 16px 12px; border-bottom: 4px solid transparent; font-family: var(--titel); font-weight: 650; color: var(--leise); white-space: nowrap; }
+.reiter button:focus-visible { outline-offset: -3px; }
+.reiter button[aria-pressed="true"] { color: var(--tinte); border-color: var(--tinte); }
+.reiter span { font-weight: 450; font-variant-numeric: tabular-nums; margin-left: 5px; }
+
+/* Suche und Filter */
+.suche { display: flex; gap: 10px; margin: 20px 0 12px; }
+.suche input { flex: 1; min-width: 0; min-height: 54px; font-size: 1.15rem; padding: 0 18px; border: 2px solid var(--tinte); border-radius: 8px; background: var(--blatt); }
+.knopf { border: 1px solid var(--linie); background: var(--blatt); border-radius: 8px; padding: 8px 16px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.knopf:hover { border-color: var(--tinte); }
+.knopf.voll { background: var(--tinte); border-color: var(--tinte); color: #fff; }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter .fach { border: 1px solid var(--linie); border-left: 8px solid var(--farbe, var(--linie)); background: var(--blatt); border-radius: 6px; padding: 6px 14px 6px 10px; }
+.filter .fach[aria-pressed="true"] { background: var(--farbe, var(--tinte)); border-color: var(--farbe, var(--tinte)); color: #fff; }
+.filter select { border: 1px solid var(--linie); background: var(--blatt); border-radius: 6px; padding: 6px 10px; max-width: 100%; }
+.filter select.aktiv { border: 2px solid var(--tinte); font-weight: 700; }
+.auswahl { margin-top: 10px; }
+.stand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 18px 0 12px; }
+.stand p { margin: 0; margin-right: auto; }
+
+/* Kacheln */
+.kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 14px; }
+.kachel { position: relative; display: grid; grid-template-columns: 92px 1fr; background: var(--blatt); border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; }
+.kachel:hover { border-color: var(--farbe); }
+.kachel:focus-within { border-color: var(--farbe); }
+.element { background: var(--farbe); color: #fff; padding: 9px 10px; display: flex; flex-direction: column; font-family: var(--titel); }
+.element .klasse { font-size: .82rem; font-weight: 600; min-height: 1.3em; white-space: nowrap; font-stretch: 85%; }
+.element .kuerzel { font-size: 2.7rem; font-weight: 750; line-height: 1.05; font-stretch: 85%; }
+.element .fachname { margin-top: 2px; font-size: .75rem; font-stretch: 78%; overflow-wrap: anywhere; }
+.inhalt { padding: 12px 14px 8px; display: flex; flex-direction: column; min-width: 0; }
+.inhalt h2 { font-size: 1.12rem; font-weight: 700; overflow-wrap: break-word; hyphens: manual; }
+.inhalt h2 a { text-decoration: none; }
+.inhalt h2 a::after { content: ""; position: absolute; inset: 0; }
+.inhalt h2 a:focus-visible { outline: none; }
+.inhalt h2 a:focus-visible::after { outline: 3px solid var(--fokus); outline-offset: -3px; border-radius: 8px; }
+.inhalt p { margin: 5px 0 8px; font-size: .97rem; }
+.fuss-zeile { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--leise); font-size: .88rem; }
+.fuss-zeile button { position: relative; z-index: 1; border: 0; background: none; padding: 0 8px; margin-right: -8px; text-decoration: underline; text-underline-offset: 3px; }
+.neu { display: inline-block; background: #ffe08a; color: #3d2c00; font-size: .78rem; font-weight: 700; padding: 1px 7px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
+.leer { background: var(--blatt); border: 1px dashed var(--leise); border-radius: 8px; padding: 28px; text-align: center; }
+.leer p { margin: 0 0 14px; }
+
+/* QR-Dialog */
+dialog { border: 0; border-radius: 12px; padding: 24px; width: min(92vw, 560px); color: var(--tinte); text-align: center; }
+dialog::backdrop { background: rgba(20, 28, 44, .7); }
+dialog svg { display: block; width: min(76vw, 60vh, 440px); height: auto; margin: 14px auto; }
+dialog .adresse { overflow-wrap: anywhere; font-size: .92rem; color: var(--leise); user-select: all; }
+.reihe { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+footer { margin: 44px 0 0; border-top: 1px solid var(--linie); }
+footer .rahmen { padding-top: 16px; padding-bottom: 28px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--leise); }
+
+/* Eingabeformular */
+.schritte { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 16px; }
+.schritte > li { background: var(--blatt); border: 1px solid var(--linie); border-radius: 8px; padding: 18px 20px; }
+.schritte h2 { font-size: 1.25rem; margin-bottom: 8px; }
+.schritte p { max-width: 70ch; margin: 6px 0 12px; }
+.formular { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px 18px; }
+.formular label, .formular fieldset { display: block; font-weight: 700; }
+.formular .breit { grid-column: 1 / -1; }
+.formular small { display: block; font-weight: 400; color: var(--leise); }
+.formular input:not([type=checkbox]), .formular select, .formular textarea { width: 100%; margin-top: 4px; padding: 8px 12px; border: 1px solid var(--leise); border-radius: 6px; background: #fff; font-weight: 400; }
+.formular fieldset { border: 0; padding: 0; margin: 0; }
+.formular legend { padding: 0; }
+.formular fieldset label { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin-right: 16px; min-height: 44px; }
+.formular input[type=checkbox] { width: 22px; height: 22px; min-height: 0; }
+#ausgabe { width: 100%; height: 180px; font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--linie); border-radius: 6px; padding: 10px; }
+.meldung { font-weight: 700; }
+.meldung.fehler { color: #a1201a; }
+.meldung.gut { color: #1e6b34; }
+@media (max-width: 480px) {
+  .suche { flex-wrap: wrap; }
+  .suche input { flex-basis: 100%; }
+  .suche .knopf { flex: 1; }
+}

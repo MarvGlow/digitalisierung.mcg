@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Inhalt hinzufügen – Lernspiele und Tools</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/schriften.css">
+<link rel="stylesheet" href="assets/katalog.css">
+</head>
+<body>
+<header class="kopf">
+  <div class="rahmen" style="padding-bottom:16px">
+    <img src="assets/bildmarke.png" alt="">
+    <div>
+      <h1>Inhalt hinzufügen</h1>
+      <p><a href="index.html">Zurück zur Übersicht</a></p>
+    </div>
+  </div>
+</header>
+<main class="rahmen">
+  <p>Diese Seite ändert selbst nichts. Sie erstellt die neue Inhaltsliste, die du mit deinem GitHub-Konto speicherst.</p>
+  <ol class="schritte">
+    <li>
+      <h2>1. Angaben ausfüllen</h2>
+      <form class="formular" id="formular">
+        <label class="breit">Neu anlegen oder bearbeiten
+          <select id="vorhanden"></select></label>
+        <label>Titel <input id="titel" required></label>
+        <label>Kürzel <small>Zwei Buchstaben für die Kachel</small><input id="kuerzel" maxlength="2" required></label>
+        <label>Bereich <select id="bereich"></select></label>
+        <label>Fach <input id="fach" list="l-fach" required></label>
+        <label>Thema <input id="thema" list="l-thema" required></label>
+        <label>Art <input id="typ" list="l-typ" required></label>
+        <label>Dauer <select id="dauer"></select></label>
+        <label>Hinzugefügt am <small>30 Tage lang mit „Neu“ markiert</small><input id="hinzugefuegt" type="date" required></label>
+        <fieldset class="breit" id="klassen"><legend>Klassen</legend><small>Nichts ankreuzen, wenn der Inhalt nur für Lehrkräfte ist.</small></fieldset>
+        <label class="breit">Beschreibung <small>Ein bis zwei Sätze: Was üben die Schüler:innen?</small><textarea id="beschreibung" rows="2" required></textarea></label>
+        <label class="breit">Schlagwörter für die Suche <small>Mit Komma trennen</small><input id="schlagwoerter"></label>
+        <label class="breit">Datei <small>Pfad im Repository oder vollständige Internetadresse. Am besten ohne Umlaute und Leerzeichen.</small><input id="datei" required autocapitalize="off" spellcheck="false"></label>
+      </form>
+      <datalist id="l-fach"></datalist><datalist id="l-thema"></datalist><datalist id="l-typ"></datalist>
+      <h2 style="margin-top:22px">Vorschau</h2>
+      <ul class="kacheln" id="vorschau"></ul>
+    </li>
+    <li>
+      <h2>2. HTML-Datei hochladen</h2>
+      <p>Die Datei muss genau so heißen und in dem Ordner liegen, der oben unter „Datei“ steht.</p>
+      <p id="dateistand" class="meldung" role="status"></p>
+      <p id="neuer-ordner" hidden>Diesen Ordner gibt es noch nicht. Füge den HTML-Code auf GitHub in das leere Feld ein und speichere. Der Ordner entsteht dabei automatisch.</p>
+      <a class="knopf" id="hochladen" target="_blank" rel="noopener">Ordner auf GitHub öffnen</a>
+    </li>
+    <li>
+      <h2>3. Inhaltsliste speichern</h2>
+      <p>Kopiere die Liste. Öffne dann spiele.json, markiere dort alles, füge die neue Liste ein und klicke auf „Commit changes“. Nach etwa einer Minute ist die Übersicht aktuell.</p>
+      <p id="meldung" class="meldung" role="status"></p>
+      <div class="reihe" style="justify-content:flex-start;margin-bottom:12px">
+        <button type="button" class="knopf voll" id="kopieren">Liste kopieren</button>
+        <a class="knopf" id="bearbeiten" target="_blank" rel="noopener">spiele.json auf GitHub öffnen</a>
+        <button type="button" class="knopf" id="loeschen" hidden>Eintrag aus der Liste entfernen</button>
+      </div>
+      <textarea id="ausgabe" readonly aria-label="Neue Inhaltsliste"></textarea>
+    </li>
+  </ol>
+</main>
+<script src="assets/katalog.js"></script>
+<script>
+"use strict";
+const REPO = "https://github.com/MarvGlow/digitalisierung.mcg";
+const $ = id => document.getElementById(id);
+const FELDER = ["titel", "kuerzel", "datei", "bereich", "fach", "thema", "typ", "dauer", "beschreibung", "hinzugefuegt"];
+let liste = [], nr = -1, pfadVonHand = false, entfernt = false, pruefung = 0;
+
+const dateiname = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "name";
+const vorschlag = () => `${norm($("bereich").value)}/${dateiname($("fach").value || "fach")}/${dateiname($("titel").value)}.html`;
+const istWeb = d => /^https?:\/\//.test(d);
+
+function lese() {
+  const e = {};
+  for (const f of ["titel", "kuerzel", "datei", "bereich", "fach", "thema"]) e[f] = $(f).value.trim();
+  e.klassen = [...document.querySelectorAll("#klassen input:checked")].map(i => i.value);
+  for (const f of ["typ", "dauer", "beschreibung"]) e[f] = $(f).value.trim();
+  e.schlagwoerter = $("schlagwoerter").value.split(",").map(s => s.trim()).filter(Boolean);
+  e.hinzugefuegt = $("hinzugefuegt").value;
+  return e;
+}
+function fuelle(e) {
+  for (const f of FELDER) $(f).value = e[f] || "";
+  $("schlagwoerter").value = (e.schlagwoerter || []).join(", ");
+  document.querySelectorAll("#klassen input").forEach(i => { i.checked = (e.klassen || []).includes(i.value); });
+}
+function waehle() {
+  nr = Number($("vorhanden").value);
+  entfernt = false;
+  pfadVonHand = nr >= 0;
+  const d = new Date();
+  fuelle(nr >= 0 ? liste[nr] : { bereich: "Unterricht", dauer: DAUERN[0], hinzugefuegt: [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-") });
+  aktualisiere();
+}
+function aktualisiere() {
+  if (!pfadVonHand) $("datei").value = $("titel").value.trim() ? vorschlag() : "";
+  const e = lese(), neu = [...liste];
+  const meldung = (text, art) => { $("meldung").textContent = text; $("meldung").className = "meldung " + art; };
+  $("vorschau").replaceChildren(kachel({ ...e, titel: e.titel || "Titel", kuerzel: e.kuerzel || "?", fach: e.fach || "Fach", beschreibung: e.beschreibung || "Beschreibung" }));
+  $("loeschen").hidden = nr < 0 || entfernt;
+
+  const fehlt = [...$("formular").elements].filter(f => f.required && !f.value.trim()).map(f => f.closest("label").firstChild.textContent.trim());
+  const doppelt = liste.some((s, i) => i !== nr && s.datei === e.datei);
+  let ok = true;
+  if (entfernt) { neu.splice(nr, 1); meldung(`„${liste[nr].titel}“ ist aus der Liste entfernt. Die HTML-Datei bleibt im Repository, bis du sie dort löschst.`, "gut"); }
+  else if (fehlt.length) { ok = false; meldung("Es fehlt noch: " + fehlt.join(", "), "fehler"); }
+  else if (doppelt) { ok = false; meldung("Diese Datei steht schon in der Liste. Wähle den Eintrag oben zum Bearbeiten aus.", "fehler"); }
+  else {
+    if (nr >= 0) neu[nr] = e; else neu.push(e);
+    meldung(`Fertig: Die Liste enthält ${neu.length} Inhalte.`, "gut");
+  }
+  $("ausgabe").value = ok ? JSON.stringify(neu, null, 2) + "\n" : "";
+  $("kopieren").disabled = !ok;
+
+  $("hochladen").hidden = istWeb(e.datei);
+  /* Neue Ordner entstehen auf GitHub erst mit der ersten Datei: dann „Datei anlegen“ statt „Hochladen“ */
+  const ordner = d => d.split("/").slice(0, -1).join("/");
+  const ordnerDa = liste.some(s => ordner(s.datei) === ordner(e.datei));
+  $("hochladen").textContent = ordnerDa ? "Ordner auf GitHub öffnen und hochladen" : "Datei auf GitHub anlegen";
+  $("hochladen").href = ordnerDa ? `${REPO}/upload/main/${encodeURI(ordner(e.datei))}` : `${REPO}/new/main?filename=${encodeURIComponent(e.datei)}`;
+  $("neuer-ordner").hidden = ordnerDa || !e.datei || istWeb(e.datei);
+  clearTimeout(pruefung);
+  $("dateistand").textContent = "";
+  if (e.datei) pruefung = setTimeout(() => pruefeDatei(e.datei), 400);
+}
+async function pruefeDatei(pfad) {
+  let text, art = "";
+  if (istWeb(pfad)) text = "Externe Adresse: Hier musst du nichts hochladen.";
+  else {
+    let da = false;
+    try { da = (await fetch(pfad, { method: "HEAD", cache: "no-store" })).ok; } catch { /* offline */ }
+    text = da ? "Die Datei ist schon online." : `Noch nicht online: ${pfad}`;
+    art = da ? "gut" : "";
+  }
+  if ($("datei").value.trim() !== pfad) return; // inzwischen geändert
+  $("dateistand").textContent = text;
+  $("dateistand").className = "meldung " + art;
+}
+
+$("bearbeiten").href = REPO + "/edit/main/spiele.json";
+for (const [id, werte] of [["bereich", BEREICHE], ["dauer", DAUERN]]) $(id).append(...werte.map(w => el("option", {}, w)));
+$("klassen").append(...KLASSEN.map(k => el("label", {}, el("input", { type: "checkbox", value: k }), k)));
+$("formular").addEventListener("submit", e => e.preventDefault());
+$("formular").addEventListener("input", e => {
+  if (e.target.id === "vorhanden") return;
+  if (e.target.id === "datei") pfadVonHand = $("datei").value.trim() !== "";
+  entfernt = false;
+  aktualisiere();
+});
+$("vorhanden").addEventListener("change", waehle);
+$("kopieren").addEventListener("click", e => { $("ausgabe").select(); kopiere($("ausgabe").value, e.target); });
+$("loeschen").addEventListener("click", () => { entfernt = true; aktualisiere(); });
+
+/* Ohne geladene Liste darf nichts ausgegeben werden, sonst gingen die vorhandenen Einträge verloren. */
+ladeListe().then(l => {
+  liste = l;
+  $("vorhanden").append(el("option", { value: -1 }, "Neuer Inhalt"), ...liste.map((s, i) => el("option", { value: i }, `${s.titel} (${s.bereich}, ${s.fach})`)));
+  for (const f of ["fach", "thema", "typ"]) $("l-" + f).append(...[...new Set(liste.map(s => s[f]))].filter(Boolean).sort().map(v => el("option", { value: v })));
+  waehle();
+}).catch(f => {
+  document.querySelector(".schritte").hidden = true;
+  document.querySelector("main").append(el("p", { className: "meldung fehler" }, `Die Inhaltsliste konnte nicht geladen werden: ${f.message} Bitte zuerst spiele.json auf GitHub prüfen.`));
+});
+</script>
+</body>
+</html>

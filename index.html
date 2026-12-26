@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernspiele und Tools – Marie-Curie-Gymnasium Düsseldorf</title>
+<meta name="description" content="Lernspiele, Tools und Fortbildungen nach Fach, Thema und Klasse suchen und direkt öffnen.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/schriften.css">
+<link rel="stylesheet" href="assets/katalog.css">
+</head>
+<body>
+<header class="kopf">
+  <div class="rahmen">
+    <img src="assets/bildmarke.png" alt="">
+    <div>
+      <h1>Lernspiele und Tools</h1>
+      <p>Marie-Curie-Gymnasium Düsseldorf</p>
+    </div>
+  </div>
+  <nav class="rahmen reiter" id="reiter" aria-label="Bereich"></nav>
+</header>
+
+<main class="rahmen">
+  <form class="suche" id="suchform" role="search">
+    <input type="search" id="suche" aria-label="Suchen" placeholder="Suchen, z. B. Brüche oder Klasse 7" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="button" class="knopf" id="zufall">Zufällig öffnen</button>
+  </form>
+  <div class="filter" id="faecher" role="group" aria-label="Fach"></div>
+  <div class="filter auswahl" id="auswahl"></div>
+  <div class="stand">
+    <p id="anzahl" role="status"></p>
+    <button type="button" class="knopf" id="zurueck">Filter löschen</button>
+    <button type="button" class="knopf" id="teilen">Diese Auswahl teilen</button>
+  </div>
+  <ul class="kacheln" id="kacheln"></ul>
+  <div class="leer" id="leer" hidden></div>
+  <noscript><p class="leer">Bitte JavaScript im Browser einschalten.</p></noscript>
+</main>
+
+<footer>
+  <div class="rahmen"><span>Kein Login nötig.</span><a href="eintrag.html">Inhalt hinzufügen (für Lehrkräfte)</a></div>
+</footer>
+
+<dialog id="qr" aria-labelledby="qr-titel">
+  <h2 id="qr-titel"></h2>
+  <div id="qr-bild"></div>
+  <p class="adresse" id="qr-adresse"></p>
+  <div class="reihe">
+    <button type="button" class="knopf" id="qr-kopieren">Link kopieren</button>
+    <button type="button" class="knopf voll" id="qr-zu">Schließen</button>
+  </div>
+</dialog>
+
+<script src="assets/qrcode.js"></script>
+<script src="assets/katalog.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const AUSWAHL = [
+  ["klasse", "Alle Klassen", s => s.klassen, KLASSEN],
+  ["thema", "Alle Themen", s => [s.thema]],
+  ["typ", "Alle Arten", s => [s.typ]],
+  ["dauer", "Jede Dauer", s => [s.dauer], DAUERN]
+];
+let liste = [], treffer = [];
+/* Der Zustand steht in der Adresse: So lassen sich gefilterte Links teilen,
+   und „Zurück“ aus einem Spiel führt wieder zur selben Auswahl. */
+const z = { bereich: "unterricht", q: "", fach: "", klasse: "", thema: "", typ: "", dauer: "" };
+
+function leseAdresse() {
+  const p = new URLSearchParams(location.search);
+  for (const k in z) z[k] = p.get(k) || (k === "bereich" ? "unterricht" : "");
+  if (!BEREICHE.some(b => norm(b) === norm(z.bereich))) z.bereich = "unterricht";
+  z.bereich = norm(z.bereich);
+}
+function schreibeAdresse() {
+  const p = new URLSearchParams();
+  for (const k in z) if (z[k] && !(k === "bereich" && z[k] === "unterricht")) p.set(k, z[k]);
+  history.replaceState(null, "", p.size ? "?" + p : location.pathname);
+}
+const gleich = (a, b) => norm(a) === norm(b);
+const passt = (s, ohne) =>
+  (ohne === "fach" || !z.fach || gleich(s.fach, z.fach)) &&
+  AUSWAHL.every(([k, , werte]) => k === ohne || !z[k] || werte(s).some(w => gleich(w, z[k])));
+
+function setze(aenderung) { Object.assign(z, aenderung); schreibeAdresse(); zeige(); }
+const LEER = { fach: "", klasse: "", thema: "", typ: "", dauer: "" };
+
+function zeige() {
+  const such = woerter(z.q);
+  const gefunden = liste.map(s => [s, such.length ? punkte(s, such) : 1]).filter(x => x[1] > 0);
+  if (such.length) gefunden.sort((a, b) => b[1] - a[1]);
+  const alle = gefunden.map(x => x[0]);
+  const imBereich = alle.filter(s => norm(s.bereich) === z.bereich);
+
+  $("reiter").replaceChildren(...BEREICHE.map(b => el("button", {
+    type: "button", "aria-pressed": String(norm(b) === z.bereich),
+    onclick: () => setze({ ...LEER, bereich: norm(b) })
+  }, b, el("span", {}, String(alle.filter(s => s.bereich === b).length)))));
+
+  /* Fächer dieses Bereichs, die häufigsten zuerst */
+  const bestand = liste.filter(s => norm(s.bereich) === z.bereich);
+  const zahl = {};
+  for (const s of bestand) zahl[s.fach] = (zahl[s.fach] || 0) + 1;
+  const faecher = Object.keys(zahl).sort((a, b) => zahl[b] - zahl[a] || a.localeCompare(b, "de"));
+  $("faecher").replaceChildren(...(faecher.length < 2 ? [] : ["", ...faecher]).map(f => {
+    const k = el("button", {
+      type: "button", className: "fach", "aria-pressed": String(gleich(z.fach, f)),
+      onclick: () => setze({ fach: f, thema: "" })
+    }, f || "Alle Fächer");
+    if (f) k.style.setProperty("--farbe", farbe(f));
+    return k;
+  }));
+
+  /* Auswahlfelder bieten nur an, was es mit den übrigen Filtern wirklich gibt */
+  $("auswahl").replaceChildren(...AUSWAHL.flatMap(([k, alleText, werte, folge]) => {
+    let w = [...new Set(bestand.filter(s => passt(s, k)).flatMap(werte))].filter(Boolean);
+    w = folge ? folge.filter(x => w.includes(x)) : w.sort((a, b) => a.localeCompare(b, "de"));
+    if (z[k] && !w.some(x => gleich(x, z[k]))) w.push(z[k]);
+    if (w.length < 2 && !z[k]) return [];
+    const feld = el("select", { id: "f-" + k, "aria-label": alleText, className: z[k] ? "aktiv" : "", onchange: e => { const id = e.target.id; setze({ [k]: e.target.value }); $(id)?.focus(); } },
+      el("option", { value: "" }, alleText),
+      ...w.map(x => el("option", { value: x, selected: gleich(x, z[k]) }, k === "klasse" && /^\d/.test(x) ? "Klasse " + x : x)));
+    return [feld];
+  }));
+
+  treffer = imBereich.filter(s => passt(s));
+  $("kacheln").replaceChildren(...treffer.map(s => kachel(s, zeigeQr)));
+  $("anzahl").textContent = treffer.length === 1 ? "1 Inhalt" : `${treffer.length} Inhalte`;
+  $("zurueck").hidden = !z.q && Object.keys(LEER).every(k => !z[k]);
+  $("zufall").disabled = !treffer.length;
+  $("teilen").hidden = !treffer.length;
+
+  /* Nichts gefunden: zeigen, wo es doch etwas gibt */
+  $("leer").hidden = treffer.length > 0;
+  if (!treffer.length) {
+    const andere = BEREICHE.filter(b => norm(b) !== z.bereich).map(b => [b, alle.filter(s => s.bereich === b).length]).filter(x => x[1]);
+    const knoepfe = [];
+    if (z.q && imBereich.length) knoepfe.push(el("button", { type: "button", className: "knopf", onclick: () => setze(LEER) }, `Ohne Filter suchen (${imBereich.length})`));
+    if (z.q) for (const [b, n] of andere) knoepfe.push(el("button", { type: "button", className: "knopf", onclick: () => setze({ ...LEER, bereich: norm(b) }) }, `${n} in „${b}“ ansehen`));
+    $("leer").replaceChildren(
+      el("p", {}, z.q ? `Zu „${z.q}“ gibt es hier nichts. ${knoepfe.length ? "" : "Versuche ein anderes oder kürzeres Wort."}` : "Zu dieser Auswahl gibt es noch keine Inhalte."),
+      el("div", { className: "reihe" }, ...knoepfe));
+  }
+}
+
+function zeigeQr(titel, adresse) {
+  const qr = qrcode(0, "M");
+  qr.addData(adresse);
+  qr.make();
+  $("qr-titel").textContent = titel;
+  $("qr-bild").innerHTML = qr.createSvgTag({ scalable: true, margin: 8 });
+  $("qr-adresse").textContent = adresse;
+  $("qr").showModal();
+}
+
+$("suchform").addEventListener("submit", e => { e.preventDefault(); $("suche").blur(); });
+$("suche").addEventListener("input", e => setze({ q: e.target.value.trim() }));
+$("zurueck").addEventListener("click", () => { $("suche").value = ""; setze({ ...LEER, q: "" }); $("suche").focus(); });
+$("zufall").addEventListener("click", () => { location.href = treffer[Math.floor(Math.random() * treffer.length)].datei; });
+$("teilen").addEventListener("click", () => zeigeQr("Diese Auswahl", location.href));
+$("qr-zu").addEventListener("click", () => $("qr").close());
+$("qr").addEventListener("click", e => { if (e.target === $("qr")) $("qr").close(); });
+$("qr-kopieren").addEventListener("click", e => kopiere($("qr-adresse").textContent, e.target));
+
+ladeListe().then(l => {
+  liste = l;
+  leseAdresse();
+  $("suche").value = z.q;
+  zeige();
+}).catch(fehler => {
+  $("leer").hidden = false;
+  $("leer").textContent = location.protocol === "file:"
+    ? "Die Übersicht funktioniert nur online, nicht per Doppelklick auf die Datei."
+    : `Die Inhaltsliste konnte nicht geladen werden: ${fehler.message} Meist fehlt in spiele.json ein Komma oder Anführungszeichen.`;
+});
+</script>
+</body>
+</html>
